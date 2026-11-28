@@ -93,7 +93,7 @@ foreach ([[], [7], range(1, 100)] as $ids) {
     exigerPublication(!preg_match('/\b(INSERT|UPDATE|DELETE|LIMIT|COMMIT)\b/i', $sql));
 }
 // Exemple de sérialisation .NET : le hachage conserve les échappements Unicode et espaces.
-$plan = '{"Version":"publication-equipe-v1","NomEquipe":"\\u00C9quipe"}';
+$plan = '{"Version":"publication-equipe-v2-recuperable","NomEquipe":"\\u00C9quipe"}';
 $commande = ['cleIdempotence' => 'test', 'empreinte' => strtoupper(hash('sha256', $plan)), 'planJson' => $plan];
 exigerPublication(publicationDecoderCommande(json_encode($commande))[1]['NomEquipe'] === 'Équipe');
 $commande['planJson'] .= ' ';

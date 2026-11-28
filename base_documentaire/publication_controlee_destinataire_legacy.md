@@ -1,5 +1,10 @@
 # Destinataire Legacy — préparation du 27 novembre 2026
 
+> Historique de préparation. La décision v2 et son moteur local sont désormais
+> livrés dans [la livraison récupérable v2](publication_legacy_v2_livraison.md).
+> Les mentions ci-dessous « writer différé » et « proposition à approuver »
+> décrivent l'état antérieur. Les écritures déployées restent bloquées.
+
 ## État de livraison
 
 **Première publication non autorisable à ce stade.** Aucune création métier,

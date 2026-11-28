@@ -1,0 +1,42 @@
+[
+  {
+    "cleSousOperation": "equipe",
+    "type": "equipe",
+    "parametresJson": "[\"equipe:00000001-0000-0000-0000-000000000001:ligue:1:saison:2\",null,true,\"Equipe 1\"]",
+    "empreinteParametres": "7E4EB1A114EE978198DA43063C6F279D350418098FDD1AEEC7583BB5B8CB1A55",
+    "cleOpaqueCreation": "equipe:00000001-0000-0000-0000-000000000001:ligue:1:saison:2",
+    "marqueurHex": "E7AA0DC80D713BC89EA08B4A53272628F43FF15597281BD5EBE1B7DEA89A2688"
+  },
+  {
+    "cleSousOperation": "equipe-ligue",
+    "type": "equipe-ligue",
+    "parametresJson": "[\"equipe:00000001-0000-0000-0000-000000000001:ligue:1:saison:2\",1,2,{\"debut\":\"2026-01-01 00:00:00\",\"fin\":\"2026-12-31 23:59:59\"},30]",
+    "empreinteParametres": "0E352B90A571577A7A2F9DFF6B561985737525C5733C25B8AFB58DC61557A820",
+    "cleOpaqueCreation": "42:1:2",
+    "marqueurHex": "4EEF46D4006BB717623727D39158144DC2B08ADFD63C485FFDB58A07C31A292A"
+  },
+  {
+    "cleSousOperation": "identite:00000001-0000-0000-0000-000000001001",
+    "type": "identite",
+    "parametresJson": "[\"personne:00000001-0000-0000-0000-000000002001\",null,true,\"Identite 1\",\"Test\"]",
+    "empreinteParametres": "84F0FD67803B78F367737ED426DD4229D153CC36F334628FB16C0344BB2DC203",
+    "cleOpaqueCreation": "personne:00000001-0000-0000-0000-000000002001",
+    "marqueurHex": "A147AF92A677F9E02B2AF811812778F4BA71BED67B933408A4F8C975473C20C0"
+  },
+  {
+    "cleSousOperation": "joueur-equipe:00000001-0000-0000-0000-000000001001",
+    "type": "joueur-equipe",
+    "parametresJson": "[\"personne:00000001-0000-0000-0000-000000002001\",\"equipe:00000001-0000-0000-0000-000000000001:ligue:1:saison:2\",1,2,{\"debut\":\"2026-01-01 00:00:00\",\"fin\":\"2026-12-31 23:59:59\"},30]",
+    "empreinteParametres": "A88D976456D823A88B799DE876FC1D07703094DDBA338EE5597AE370D97D2296",
+    "cleOpaqueCreation": "84:42:1:2",
+    "marqueurHex": "5470B2D6FAB54089B64D2876000477026B4D79883E3151A6BEADFF9C92666B0D"
+  },
+  {
+    "cleSousOperation": "attributs:00000001-0000-0000-0000-000000001001",
+    "type": "attributs",
+    "parametresJson": "[\"personne:00000001-0000-0000-0000-000000002001\",{\"numero\":\"0\",\"position\":\"A\"},\"12\",\"D\"]",
+    "empreinteParametres": "E4EBBD14D718061515E3E8A17DFCC2B33C2FE15BFB41BA413935E208B0D7F674",
+    "cleOpaqueCreation": null,
+    "marqueurHex": null
+  }
+]

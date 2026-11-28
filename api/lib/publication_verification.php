@@ -41,7 +41,7 @@ function publicationRequeteVerification(int $ligue, int $saison, ?int $equipe, a
         UNION ALL SELECT 'equipeLigue', JSON_OBJECT('equipeId', equipeId, 'ligueId', ligueId,
             'permission', permission, 'debut', debutAbon, 'fin', finAbon)
         FROM abonEquipeLigue WHERE equipeId = ? OR equipeId IN
-            (SELECT equipeId FROM abonJoueurEquipe WHERE joueurId IN ($liste))
+            (SELECT equipeId FROM abonJoueurEquipe AS publicationInscriptionIndirecte WHERE joueurId IN ($liste))
         UNION ALL SELECT 'joueurLigue', JSON_OBJECT('id', abonJouLig, 'joueurId', joueurId,
             'ligueId', ligueId, 'permission', permission, 'debut', debutAbon, 'fin', finAbon)
         FROM abonJoueurLigue WHERE joueurId IN ($liste)";
