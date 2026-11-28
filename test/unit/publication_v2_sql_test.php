@@ -331,4 +331,5 @@ try {
     try {$m->executer(commandeFixture(planFixture(103),'index-prefixe'));exigerFixture(false,'Index préfixé accepté');}
     catch(RuntimeException $e){exigerFixture(str_starts_with($e->getMessage(),'CONTRAINTE_UNIQUE_MANQUANTE:'),'Index préfixé refusé avant effet');}
 } finally {$bd->query('ALTER TABLE TableJoueur DROP INDEX uq_joueur_creation_publication, ADD UNIQUE KEY uq_joueur_creation_publication(syncCreationPublication)');}
+require __DIR__ . '/publication_activation_sql_test.php';
 echo "$total vérifications SQL/HTTP réelles réussies sur MyISAM isolé : ".$bd->server_info.".\n";

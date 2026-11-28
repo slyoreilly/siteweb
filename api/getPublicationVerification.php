@@ -1,12 +1,11 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/lib/publication_verification.php';
+require_once __DIR__ . '/lib/publication_activation.php';
 try {
     $conn = publicationConnexion();
-    $instance = getenv('LEGACY_PUBLICATION_INSTANCE');
-    if (!is_string($instance) || trim($instance) === '' || strlen($instance) > 80) {
-        publicationRepondre(503, ['etat' => 'instance_non_configuree']);
-    }
+    try { $instance = publicationInstanceConfiguree(); }
+    catch (RuntimeException $erreur) { publicationRepondre(503, ['etat' => 'DESTINATION_NON_CONFIGUREE']); }
     $ligue = publicationEntier('ligueId');
     $saison = publicationEntier('saisonId');
     $equipe = publicationEntier('equipeId', true);

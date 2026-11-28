@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/publication_activation.php';
 
 // Socle exclusif des consultations de publication : GET + transaction READ ONLY.
 function publicationRepondre(int $statut, mixed $corps): never
@@ -20,6 +21,7 @@ function publicationConnexion(): mysqli
     publicationAuthentifier();
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     require __DIR__ . '/../../scriptsphp/defenvvar.php';
+    if (PUBLICATION_DESTINATION_APPROUVEE_SHA256 !== '') publicationVerifierConnexion($conn);
     $conn->set_charset('utf8mb4');
     $conn->query('START TRANSACTION READ ONLY');
     return $conn;
@@ -92,5 +94,8 @@ function publicationJoueur(array $ligne): array
 function publicationErreur(Throwable $erreur): never
 {
     error_log('[publication-lecture] ' . $erreur->getMessage());
+    if (in_array($erreur->getMessage(), ['DESTINATION_NON_CONFIGUREE', 'DESTINATION_NON_APPROUVEE'], true)) {
+        publicationRepondre(503, ['etat' => $erreur->getMessage()]);
+    }
     publicationRepondre(503, ['etat' => 'erreur_consultation']);
 }

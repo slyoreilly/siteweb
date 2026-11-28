@@ -118,4 +118,21 @@ foreach ([['POST', '', 401], ['GET', 'Bearer faux', 401], ['POST', 'Bearer jeton
     exigerPublication(proc_close($processus) === 0 && str_ends_with($sortie, '|HTTP=' . $statut) && $erreurs === '');
     if ($statut === 503) exigerPublication(str_contains($sortie, 'ECRITURES_BLOQUEES'));
 }
+$identiteActivation = ['serveur' => 'sql-fixture', 'port' => '3306', 'base' => 'fixture', 'transport' => 'fixture via TCP/IP'];
+$empreinteActivation = publicationEmpreinteDestination($identiteActivation, 'fixture-locale');
+publicationVerifierDestination($identiteActivation, 'fixture-locale', $empreinteActivation);
+foreach (['serveur', 'port', 'base', 'transport', 'instance', 'attestation'] as $champ) {
+    $autre = $identiteActivation;
+    if (isset($autre[$champ])) $autre[$champ] .= '-autre';
+    try {
+        publicationVerifierDestination($autre, $champ === 'instance' ? 'autre' : 'fixture-locale',
+            $champ === 'attestation' ? '' : $empreinteActivation);
+        throw new LogicException('Changement de destination accepté');
+    } catch (RuntimeException $erreur) { exigerPublication($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE'); }
+}
+foreach (['0', 'true', 'oui', '', '1'] as $valeurActivation) {
+    putenv('LEGACY_PUBLICATION_ECRITURES_AUTORISEES=' . $valeurActivation);
+    exigerPublication(publicationEcrituresActivees() === ($valeurActivation === '1'));
+}
+putenv('LEGACY_PUBLICATION_ECRITURES_AUTORISEES');
 echo "$total vérifications destinataire réussies, sans base ni réseau.\n";

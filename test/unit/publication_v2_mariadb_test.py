@@ -89,6 +89,7 @@ def main():
         print('Réexécution intégrale refusée avec 1060 ; aucune étape ignorée silencieusement.', flush=True)
         executer('docker', 'run', '--rm', '-d', '--pull=never', '--network', 'container:' + nom_bd,
                  '--name', nom_php, '--mount', f'type=bind,source={racine},target=/projet,readonly',
+                 '--mount', f'type=bind,source={racine / "test/unit/publication_secrets_fixture.php"},target=/projet/.env.php,readonly',
                  'php:8.3-cli', 'sleep', '3600')
         crees.append(nom_php)
         compilation = executer('docker', 'exec', nom_php, 'docker-php-ext-install', 'mysqli')

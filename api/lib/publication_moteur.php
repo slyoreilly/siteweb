@@ -2,23 +2,25 @@
 declare(strict_types=1);
 require_once __DIR__ . '/publication_commande.php';
 require_once __DIR__ . '/publication_verification.php';
+require_once __DIR__ . '/publication_activation.php';
 
 final class PublicationConflit extends RuntimeException {}
 
-// Aucun branchement de production. La capacité est injectée par le lanceur local,
-// jamais par un paramètre HTTP ou une variable d'environnement.
-final class PublicationMoteurLocal
+class PublicationMoteur
 {
     private mysqli $bd;
     private string $instance;
     private array $permissions;
     private $interruption;
 
-    public function __construct(mysqli $bd, string $instance, array $permissions, ?callable $interruption = null)
+    public static function pourDestinationConfiguree(mysqli $bd): self
     {
-        $base = publicationLire($bd, 'SELECT DATABASE() AS nom')[0]['nom'];
-        if (!preg_match('/^publication_test_[a-f0-9]{12}$/D', $base ?? '')
-            || !in_array($instance, ['fixture-locale'], true)) throw new RuntimeException('BASE_LOCALE_REQUISE');
+        $instance = publicationVerifierConnexion($bd);
+        return new self($bd, $instance, ['equipe-ligue' => 30, 'joueur-equipe' => 30]);
+    }
+
+    protected function __construct(mysqli $bd, string $instance, array $permissions, ?callable $interruption = null)
+    {
         foreach (['equipe-ligue', 'joueur-equipe'] as $type) {
             if (!isset($permissions[$type]) || !is_int($permissions[$type]) || $permissions[$type] < 0 || $permissions[$type] >= 31)
                 throw new InvalidArgumentException('PERMISSIONS_NON_VALIDEES');
@@ -296,5 +298,18 @@ final class PublicationMoteurLocal
             }
             return [409,['etat'=>'conflit','detail'=>$e->getMessage()]];
         } finally { $this->bd->query('UNLOCK TABLES'); }
+    }
+}
+
+// Compatibilité des lanceurs isolés existants. Aucune configuration déployée
+// n'appelle ce constructeur et ses contraintes de fixture restent inchangées.
+final class PublicationMoteurLocal extends PublicationMoteur
+{
+    public function __construct(mysqli $bd, string $instance, array $permissions, ?callable $interruption = null)
+    {
+        $base = publicationLire($bd, 'SELECT DATABASE() AS nom')[0]['nom'];
+        if (!preg_match('/^publication_test_[a-f0-9]{12}$/D', $base ?? '')
+            || $instance !== 'fixture-locale') throw new RuntimeException('BASE_LOCALE_REQUISE');
+        parent::__construct($bd, $instance, $permissions, $interruption);
     }
 }
