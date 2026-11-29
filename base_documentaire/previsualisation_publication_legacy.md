@@ -323,3 +323,12 @@ premières identités et le marqueur de troncature avec la réponse GET. Vérifi
 aussi une cible hors contexte et une saison d'une autre ligue (HTTP 422).
 Une vérification des plans `EXPLAIN` sur ces SELECT reste nécessaire avant
 livraison sur un gros catalogue. Ce lot n'ajoute aucun index ni migration.
+
+
+## Lecture individuelle raccordée le 28 novembre 2026
+
+`GET /api/getPublicationIdentiteJoueur.php?joueurId={id}` réutilise `publicationConnexion`, l’authentification interservices et la transaction `READ ONLY` de la recherche. `publicationEntier` exige un ID positif. La requête liée lit `TableJoueur.joueur_id` sans filtre de ligue, saison ou inscription ; elle retourne un tableau de `publicationJoueur`, vide seulement après une lecture complète démontrant l’absence. Un script ou une connexion indisponible n’est pas une absence d’identité. Aucun writer ni donnée de contact.
+
+Le Backend expose `/api/administration/publication-legacy/joueurs/{id}` et `/api/admin/publications-legacy/destination`. La deuxième route réutilise `getPublicationDestination.php` et l’instance configurée. Recherche et lecture individuelle partagent la même origine et le même secret serveur. La préparation contrôlée utilise maintenant cette même résolution ; les protections et le blocage POST restent présents.
+
+La recette `backend/backend/tests/publication_lectures_http_local.py` du dépôt voisin teste réellement Backend HTTP → scripts PHP copiés tels quels → MariaDB jetable : recherche SOVAN, IDs 12904/7876, joueur absent et découverte, sans writer et sans modification des effectifs semés. Les fichiers de connexion sont remplacés uniquement dans la copie temporaire et les conteneurs sont sans réseau extérieur. Cela ne démontre pas l’état d’un service déployé. Aucun déploiement effectué.
