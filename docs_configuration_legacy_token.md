@@ -28,18 +28,56 @@ Une valeur absente ou blanche renvoie 503 ; un Bearer absent ou incorrect renvoi
 401. Une authentification correcte laisse ensuite s'appliquer la validation et
 les requêtes SQL existantes.
 
+## Identité de destination de publication (plus aucune configuration)
+
+`GET /api/getPublicationDestination.php` et `getPublicationVerification.php`
+n'exigent plus aucune configuration d'instance. L'identité de destination est
+désormais **résolue par le protocole** : la constante `PUBLICATION_INSTANCE_CANONIQUE`
+(valeur `legacy-principal`) définie dans `api/lib/publication_activation.php`, lue
+par `publicationInstanceConfiguree()`. Il n'existe qu'une seule installation
+Legacy cible dans ce flux ; cette identité n'est dérivée ni du nom de la base
+MySQL, ni du DNS, ni de l'URL, ni du port, ni de l'environnement, ni d'un champ
+navigateur, et reste stable au redémarrage, redéploiement et à la reprise.
+
+- Ne définissez **aucune** variable `LEGACY_PUBLICATION_INSTANCE` : elle n'est
+  plus requise, plus chargée par `scriptsphp/chargeSecrets.php`, et son absence
+  ne provoque plus de 503. `getPublicationDestination.php` répond désormais
+  `200 {"version":"destination-publication-v1","instance":"legacy-principal"}`
+  dès que l'authentification et la connexion SQL habituelle réussissent.
+- Le Backend découvre cette identité par la route existante
+  (`GET /api/admin/publications-legacy/destination`) et l'utilise telle quelle :
+  Backend et Legacy partagent donc automatiquement la même identité stable. Le
+  code Backend doit attester cette destination (`legacy-principal`) comme avant ;
+  seule la valeur à attester est maintenant fixée par le protocole.
+- `fixture-locale` reste réservée aux fixtures de test isolées. Un processus peut
+  encore fournir une valeur serveur explicite via `LEGACY_PUBLICATION_INSTANCE`
+  (uniquement pour ces fixtures) ; une valeur blanche ou malformée est ignorée au
+  profit de l'identité canonique. Aucune requête HTTP ne peut influencer la
+  résolution.
+
+Les autres validations sont inchangées : authentification Bearer, connexion SQL,
+contrôle de destination (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`) et version du
+protocole. Une indisponibilité réelle (secret absent, SQL en échec, attestation
+non concordante) reste signalée en 503 ; seule l'ancienne erreur de configuration
+`DESTINATION_NON_CONFIGUREE` disparaît.
+
 ## Déploiement manuel
 
 1. Livrez les deux routes et `scriptsphp/chargeSecrets.php` ensemble.
 2. Ajoutez `require_once __DIR__ . '/chargeSecrets.php';` au début du
    `scriptsphp/defenvvar.php` privé de chaque serveur (déjà ajouté localement).
    Ce fichier est ignoré par Git et exclu du transfert : le modèle ne le remplace
-   pas automatiquement. Conservez ses autres réglages.
-3. Configurez le secret privé selon les instructions ci-dessus. Le transfert
-   exclut déjà `.env.*`. Rechargez le service PHP si son environnement a changé.
+   pas automatiquement. Conservez ses autres réglages. Si un serveur définissait
+   `LEGACY_PUBLICATION_INSTANCE` (dans `defenvvar.php` ou `.env.php`), **retirez-la** :
+   elle n'est plus nécessaire et une valeur divergente désynchroniserait l'identité
+   partagée avec le Backend.
+3. Configurez le secret privé (jeton) selon les instructions ci-dessus. Le
+   transfert exclut déjà `.env.*`. Rechargez le service PHP si son environnement
+   a changé.
 4. Vérifiez les deux URL avec un Bearer incorrect (401), puis avec le bon Bearer
-   et un `arenaId` de test valide. Vérifiez aussi 503 en DEV sans configuration.
-   Ne journalisez pas les en-têtes contenant le secret.
+   et un `arenaId` de test valide. Vérifiez que `getPublicationDestination.php`
+   renvoie 200 avec `"instance":"legacy-principal"` sans aucune configuration
+   d'instance. Ne journalisez pas les en-têtes contenant le secret.
 
 ## Origine de l'omission et validation
 
@@ -53,5 +91,8 @@ non versionnée doit donc être vérifiée lors du déploiement.
 `python test/unit/legacy_token_test.py [chemin-vers-php]` exécute les vraies routes
 dans une copie temporaire avec des jetons fictifs, en DEV et PROD, pour les deux
 formats privés, la priorité de l'environnement et les refus 401/503. Un Bearer
-valide atteint la validation 400 sans connexion SQL. Sans PHP CLI, le test est
-explicitement signalé comme ignoré.
+valide atteint la validation 400 sans connexion SQL. Un cas dédié vérifie que
+`publicationInstanceConfiguree()` retourne l'identité canonique `legacy-principal`
+sans aucune variable `LEGACY_PUBLICATION_INSTANCE`, honore une valeur serveur
+explicite valide (fixtures) et ignore une valeur blanche au profit de la canonique.
+Sans PHP CLI, le test est explicitement signalé comme ignoré.

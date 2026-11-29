@@ -93,6 +93,35 @@ class AuthentificationLegacy(unittest.TestCase):
                                 self.assertEqual({503: 'service_non_configure', 401: 'non_autorise',
                                                   400: 'arena_id_invalide'}[attendu], corps['etat'])
 
+    def test_identite_canonique_sans_instance(self):
+        """L'identité de destination est résolue par le protocole, sans config.
+
+        Plus de LEGACY_PUBLICATION_INSTANCE requise : absente, la résolution
+        retourne l'identité canonique `legacy-principal` (découverte -> 200),
+        jamais une erreur de configuration. Une valeur serveur explicite valide
+        (réservée aux fixtures) est honorée ; une valeur blanche est ignorée.
+        """
+        activation = (RACINE / 'api/lib/publication_activation.php').as_posix()
+        code = ("require '" + activation + "';"
+                "echo json_encode(publicationInstanceConfiguree());")
+
+        def resoudre(env):
+            plein = os.environ.copy()
+            plein.pop('LEGACY_PUBLICATION_INSTANCE', None)
+            plein.update(env)
+            resultat = subprocess.run([PHP, '-n', '-r', code], env=plein,
+                                      capture_output=True, text=True, check=True)
+            return json.loads(resultat.stdout)
+
+        # Aucune variable d'instance : identité canonique stable.
+        self.assertEqual('legacy-principal', resoudre({}))
+        # Valeur blanche : ignorée, repli sur l'identité canonique.
+        self.assertEqual('legacy-principal',
+                         resoudre({'LEGACY_PUBLICATION_INSTANCE': '   '}))
+        # Valeur serveur explicite valide (fixtures) : honorée telle quelle.
+        self.assertEqual('fixture-locale',
+                         resoudre({'LEGACY_PUBLICATION_INSTANCE': 'fixture-locale'}))
+
 
 if __name__ == '__main__':
     unittest.main()

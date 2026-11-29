@@ -4,8 +4,8 @@ require_once __DIR__ . '/lib/publication_verification.php';
 require_once __DIR__ . '/lib/publication_activation.php';
 try {
     $conn = publicationConnexion();
-    try { $instance = publicationInstanceConfiguree(); }
-    catch (RuntimeException $erreur) { publicationRepondre(503, ['etat' => 'DESTINATION_NON_CONFIGUREE']); }
+    // Identité résolue par le protocole, sans configuration d'instance.
+    $instance = publicationInstanceConfiguree();
     $ligue = publicationEntier('ligueId');
     $saison = publicationEntier('saisonId');
     $equipe = publicationEntier('equipeId', true);

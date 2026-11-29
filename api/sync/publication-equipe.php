@@ -20,7 +20,6 @@ try {
                 'detail' => 'Destination à attester dans le code et première écriture à autoriser séparément.']);
         }
         require_once __DIR__ . '/../lib/publication_moteur.php';
-        publicationInstanceConfiguree();
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         // Source de connexion identique aux recherches et vérifications Legacy.
         require __DIR__ . '/../../scriptsphp/defenvvar.php';
@@ -37,9 +36,9 @@ try {
         publicationRepondre(422, ['etat' => $erreur->getMessage()]);
     }
 } catch (Throwable $erreur) {
-    if (in_array($erreur->getMessage(), ['DESTINATION_NON_CONFIGUREE', 'DESTINATION_NON_APPROUVEE'], true)) {
+    if ($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE') {
         publicationRepondre(503, ['etat' => $erreur->getMessage(),
-            'detail' => 'La destination Legacy configurée ne correspond pas à la destination approuvée.']);
+            'detail' => 'La destination Legacy connectée ne correspond pas à la destination approuvée.']);
     }
     publicationErreur($erreur);
 }

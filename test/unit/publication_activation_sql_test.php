@@ -69,9 +69,12 @@ try {
     file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
     exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_APPROUVEE', 'Activation : changement base refusé avant écriture');
     $configActivation['base'] = $base;
+    // Instance absente : plus de DESTINATION_NON_CONFIGUREE. La résolution retombe
+    // sur l'identité canonique du protocole ; l'attestation de fixture (fixture-locale)
+    // ne concorde alors plus, d'où DESTINATION_NON_APPROUVEE, sans erreur de config.
     $configActivation['instance'] = '';
     file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
-    exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_CONFIGUREE', 'Activation : configuration absente explicite');
+    exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_APPROUVEE', 'Activation : absence d\'instance -> identité canonique, plus de NON_CONFIGUREE');
 } finally {
     proc_terminate($serveurActivation); proc_close($serveurActivation);
 }

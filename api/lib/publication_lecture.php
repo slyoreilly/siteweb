@@ -94,7 +94,7 @@ function publicationJoueur(array $ligne): array
 function publicationErreur(Throwable $erreur): never
 {
     error_log('[publication-lecture] ' . $erreur->getMessage());
-    if (in_array($erreur->getMessage(), ['DESTINATION_NON_CONFIGUREE', 'DESTINATION_NON_APPROUVEE'], true)) {
+    if ($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE') {
         publicationRepondre(503, ['etat' => $erreur->getMessage()]);
     }
     publicationRepondre(503, ['etat' => 'erreur_consultation']);
