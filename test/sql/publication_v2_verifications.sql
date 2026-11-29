@@ -55,3 +55,30 @@ SELECT a.abonEqLig,b.abonEqLig FROM abonEquipeLigue a JOIN abonEquipeLigue b
 SELECT a.abonJouEq,b.abonJouEq FROM abonJoueurEquipe a JOIN abonJoueurEquipe b
  ON a.abonJouEq<b.abonJouEq AND a.joueurId=b.joueurId AND a.equipeId=b.equipeId
  AND a.debutAbon<=b.finAbon AND b.debutAbon<=a.finAbon;
+
+-- ─── Diagnostic prévisualisation Legacy v2 (29 novembre 2026) ────────────────
+-- Vérifier la précision DATETIME des colonnes — si DATETIME(6), JSON_OBJECT retourne
+-- des secondes fractionnelles (.000000) rejetées par l'ancienne regex de publicationDatesExploitables.
+SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME IN ('TableSaison','abonEquipeLigue','abonJoueurEquipe')
+  AND COLUMN_NAME IN ('premierMatch','dernierMatch','debutAbon','finAbon')
+ORDER BY TABLE_NAME, COLUMN_NAME;
+
+-- Vérifier l'existence de la saison 667 dans la ligue 105 et le format exact des dates retournées par JSON_OBJECT.
+SELECT saisonId, ligueRef, premierMatch, dernierMatch,
+    JSON_OBJECT('debut', premierMatch, 'fin', dernierMatch) AS json_dates
+FROM TableSaison WHERE saisonId = 667 AND ligueRef = 105;
+
+-- Vérifier les affiliations de l'équipe 1969 dans la ligue 105 et le format exact.
+SELECT abonEqLig, equipeId, ligueId, permission, debutAbon, finAbon,
+    JSON_OBJECT('debut', debutAbon, 'fin', finAbon) AS json_dates
+FROM abonEquipeLigue WHERE equipeId = 1969 AND ligueId = 105;
+
+-- Détecter les affiliations chevauchantes pour l'équipe 1969 dans la ligue 105.
+SELECT a.abonEqLig, b.abonEqLig, a.debutAbon, a.finAbon, b.debutAbon, b.finAbon
+FROM abonEquipeLigue a JOIN abonEquipeLigue b
+ ON a.abonEqLig < b.abonEqLig AND a.equipeId = b.equipeId AND a.ligueId = b.ligueId
+ AND a.debutAbon <= b.finAbon AND b.debutAbon <= a.finAbon
+WHERE a.equipeId = 1969 AND a.ligueId = 105;

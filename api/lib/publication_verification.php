@@ -53,7 +53,7 @@ function publicationDatesExploitables(array $periode): bool
 {
     foreach (['debut', 'fin'] as $borne) {
         $date = $periode[$borne] ?? null;
-        if (!is_string($date) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?: [0-9]{2}:[0-9]{2}:[0-9]{2})?$/D', $date)) return false;
+        if (!is_string($date) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?: [0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?)?$/D', $date)) return false;
         $analyse = date_parse($date);
         if ($analyse['error_count'] || $analyse['warning_count']) return false;
     }
@@ -63,8 +63,8 @@ function publicationDatesExploitables(array $periode): bool
 function publicationIntersection(array ...$periodes): bool
 {
     foreach ($periodes as $periode) if (!publicationDatesExploitables($periode)) return false;
-    $debuts = array_map(static fn($p) => strlen($p['debut']) === 10 ? $p['debut'] . ' 00:00:00' : $p['debut'], $periodes);
-    $fins = array_map(static fn($p) => strlen($p['fin']) === 10 ? $p['fin'] . ' 00:00:00' : $p['fin'], $periodes);
+    $debuts = array_map(static fn($p) => strlen($p['debut']) === 10 ? $p['debut'] . ' 00:00:00' : substr($p['debut'], 0, 19), $periodes);
+    $fins = array_map(static fn($p) => strlen($p['fin']) === 10 ? $p['fin'] . ' 00:00:00' : substr($p['fin'], 0, 19), $periodes);
     return max($debuts) <= min($fins);
 }
 
