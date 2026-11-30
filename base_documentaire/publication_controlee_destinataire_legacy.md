@@ -1,5 +1,14 @@
 # Destinataire Legacy — préparation du 27 novembre 2026
 
+> **Mise à jour du 29 novembre 2026 — verrous de déploiement retirés.** Le blocage
+> `503 ECRITURES_BLOQUEES` systématique décrit ici, l'attestation de destination
+> (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`) et l'indicateur
+> `LEGACY_PUBLICATION_ECRITURES_AUTORISEES`, ajoutés après cette note, ont depuis
+> été retirés du code à la demande du propriétaire. La route exécute désormais GET
+> et POST sans ces verrous ; l'authentification, la validation, l'idempotence, le
+> journal et les contrôles d'accès restent en place. Cette note reste un historique
+> de préparation.
+
 > Historique de préparation. La décision v2 et son moteur local sont désormais
 > livrés dans [la livraison récupérable v2](publication_legacy_v2_livraison.md).
 > Les mentions ci-dessous « writer différé » et « proposition à approuver »

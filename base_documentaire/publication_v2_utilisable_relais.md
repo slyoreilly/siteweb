@@ -1,5 +1,16 @@
 # Publication Legacy v2 utilisable — livraison locale et relais
 
+> **Mise à jour du 29 novembre 2026 — verrous de déploiement retirés.** À la
+> demande du propriétaire, l'attestation de destination
+> (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`), la vérification d'empreinte et
+> l'indicateur d'écritures autorisées (`LEGACY_PUBLICATION_ECRITURES_AUTORISEES`)
+> ont été retirés du code côté `site-web`. Les deux conditions décrites plus bas
+> (« Implantation PHP préparée ») ne s'appliquent donc plus : GET et POST
+> s'exécutent sans attestation ni activation, sans `ECRITURES_BLOQUEES` ni
+> `DESTINATION_NON_APPROUVEE`. Authentification, validation, idempotence, journal,
+> anti-doublons et contrôles d'accès restent en place. Les mandats Backend/SyncUp
+> décrits ici ne sont pas modifiés par ce retrait.
+
 Date : 28 novembre 2026. Périmètre modifié : `site-web` seulement. Aucun commit,
 push, déploiement, accès à une base déployée ou publication réelle.
 Les dépôts voisins ont été examinés en lecture seule ; leur implantation reste

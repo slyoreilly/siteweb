@@ -1,5 +1,14 @@
 # Destinataire Legacy récupérable v2 — livraison préparée le 28 novembre 2026
 
+> **Mise à jour du 29 novembre 2026 — verrous de déploiement retirés.** À la
+> demande du propriétaire, le blocage `503 ECRITURES_BLOQUEES` (section
+> « Composants et activation »), l'attestation de destination
+> (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`) et l'indicateur
+> `LEGACY_PUBLICATION_ECRITURES_AUTORISEES` ont été retirés du code. La publication
+> (GET et POST) ne dépend plus d'une attestation ni d'une activation ; le moteur,
+> l'authentification, la validation, l'idempotence, le journal, l'anti-doublons et
+> les contrôles d'accès décrits plus bas sont inchangés.
+
 Actualisation Percona 5.7 : voir [la livraison finale](publication_v2_percona57_livraison.md)
 et [la procédure actualisée](publication_v2_deploiement.md). Le bilan de 236
 vérifications ci-dessous est celui de la livraison précédente ; le nouveau bilan
