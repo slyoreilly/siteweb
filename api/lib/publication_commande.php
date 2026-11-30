@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/publication_abonnements.php';
 
 // Validation de transport préparatoire seulement : aucune autorisation métier,
 // connexion SQL ou écriture. Le destinataire reste bloqué indépendamment du résultat.
@@ -21,7 +22,7 @@ function publicationDecoderCommande(string $corps): array
         throw new InvalidArgumentException('EMPREINTE_INVALIDE');
     }
     $plan = json_decode($commande['planJson'], true, 64, JSON_THROW_ON_ERROR);
-    if (!is_array($plan) || ($plan['Version'] ?? null) !== 'publication-equipe-v2-recuperable') {
+    if (!is_array($plan) || !in_array($plan['Version'] ?? null, ['publication-equipe-v2-recuperable', PUBLICATION_VERSION_HISTORIQUE], true)) {
         throw new InvalidArgumentException('VERSION_INCOMPATIBLE');
     }
     return [$commande, $plan];
@@ -37,6 +38,10 @@ function publicationValiderPlanV2(array $p, string $instance): void
     $id = static fn($v) => is_int($v) && $v > 0 && $v <= 2147483647;
     $texte = static fn($v, $max) => is_string($v) && trim($v) !== '' && strlen($v) <= $max && !str_contains($v, "\0");
     $d = $p['Destination'] ?? [];
+    if (($p['Version'] ?? null) === PUBLICATION_VERSION_HISTORIQUE) {
+        $refuser(is_bool($d['CreerAbonnementEquipeLigue'] ?? null));
+        $refuser(!($d['CreerEquipe'] ?? false) || $d['CreerAbonnementEquipeLigue']);
+    }
     $refuser($uuid($p['EquipeId'] ?? null) && ($d['Instance'] ?? null) === $instance
         && $id($d['LigueId'] ?? null) && $id($d['SaisonId'] ?? null)
         && is_bool($d['CreerEquipe'] ?? null)

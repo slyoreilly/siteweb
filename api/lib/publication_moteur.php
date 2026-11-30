@@ -86,7 +86,7 @@ class PublicationMoteur
         $ids = array_values(array_filter(array_column($p['Joueurs'], 'LegacyId'), static fn($x) => $x !== null)); sort($ids);
         [$sql, $types, $v] = publicationRequeteVerification($d['LigueId'], $d['SaisonId'], $d['EquipeId'], $ids);
         return publicationConstruireVerification($this->instance, $d['LigueId'], $d['SaisonId'], $d['EquipeId'], $ids,
-            publicationLire($this->bd, $sql, $types, $v));
+            publicationLire($this->bd, $sql, $types, $v), $p['Version'] === PUBLICATION_VERSION_HISTORIQUE);
     }
 
     private function marqueurEquipePresent(array $p): bool
@@ -104,7 +104,10 @@ class PublicationMoteur
             $liste[] = [$cle, $type, $json, strtoupper(hash('sha256', $json))];
         };
         $ajouter('equipe', 'equipe', [$p['CleEquipe'], $d['EquipeId'], $d['CreerEquipe'], $p['NomEquipe']]);
-        $ajouter('equipe-ligue', 'equipe-ligue', [$p['CleEquipe'], $d['LigueId'], $d['SaisonId'], $contexte['periode'], $this->permissions['equipe-ligue']]);
+        $parametresEquipeLigue = [$p['CleEquipe'], $d['LigueId'], $d['SaisonId'], $contexte['periode'], $this->permissions['equipe-ligue']];
+        if ($p['Version'] === PUBLICATION_VERSION_HISTORIQUE)
+            $parametresEquipeLigue[] = [$d['CreerAbonnementEquipeLigue'], PUBLICATION_FIN_EQUIPE_LIGUE];
+        $ajouter('equipe-ligue', 'equipe-ligue', $parametresEquipeLigue);
         foreach ($p['Joueurs'] as $j) {
             $ajouter('identite:' . $j['JoueurId'], 'identite', [$j['CleIdentite'], $j['LegacyId'], $j['CreerIdentite'], $j['Nom'], $j['Prenom']]);
             $ajouter('joueur-equipe:' . $j['JoueurId'], 'joueur-equipe', [$j['CleIdentite'], $p['CleEquipe'], $d['LigueId'], $d['SaisonId'], $contexte['periode'], $this->permissions['joueur-equipe']]);
@@ -197,8 +200,15 @@ class PublicationMoteur
         $colonnes = $joueur === null ? ['equipeId' => $equipe, 'ligueId' => $d['LigueId']] : ['joueurId' => $joueur, 'equipeId' => $equipe];
         $where = implode(' AND ', array_map(static fn($c) => "$c=?", array_keys($colonnes)));
         $rows = $this->lignes("SELECT * FROM $table WHERE $where", array_values($colonnes));
-        $compatibles = [];
-        foreach ($rows as $r) {
+        $historique = $joueur === null && array_key_exists('CreerAbonnementEquipeLigue', $d);
+        $decision = null;
+        if ($historique) {
+            $periodes = array_map(static fn($r) => ['debut'=>$r['debutAbon'], 'fin'=>$r['finAbon'], 'permission'=>$r['permission']], $rows);
+            $decision = publicationDecisionEquipeLigue($periodes, $periode);
+            if ($decision['effet'] === 'refus') throw new PublicationConflit($decision['diagnostic']);
+        }
+        $compatibles = $historique && $decision['index'] !== null ? [$rows[$decision['index']]] : [];
+        foreach ($historique ? [] : $rows as $r) {
             $p = ['debut' => $r['debutAbon'], 'fin' => $r['finAbon']];
             if (!publicationDatesExploitables($p)) throw new PublicationConflit('PERIODE_AMBIGUE');
             if (publicationIntersection($p, $periode)) {
@@ -209,7 +219,10 @@ class PublicationMoteur
         }
         if (count($compatibles) > 1 || (!$compatibles && !$creation)) throw new PublicationConflit('ABONNEMENT_ABSENT_OU_MULTIPLE');
         $cle = ($joueur === null ? '' : $joueur . ':') . $equipe . ':' . $d['LigueId'] . ':' . $d['SaisonId'];
-        $colonnes += ['permission' => $this->permissions[$type], 'debutAbon' => $periode['debut'], 'finAbon' => $periode['fin']];
+        // Nouveau défaut de création : espace de clés distinct, sans réécrire les preuves v2.
+        if ($historique) $cle = 'historique-v3:' . $cle;
+        $colonnes += ['permission' => $this->permissions[$type], 'debutAbon' => $periode['debut'],
+            'finAbon' => $historique ? PUBLICATION_FIN_EQUIPE_LIGUE : $periode['fin']];
         // Les paramètres durables restent ceux de la demande initiale. Les valeurs
         // d'une ligne compatible (dont sa permission) ne sont pas celles d'une création.
         $parametres = $colonnes;
@@ -220,11 +233,11 @@ class PublicationMoteur
             $preuve = $this->lignes('SELECT preuveJson FROM sync_publication_sous_operations WHERE operationId=? AND cleSousOperation=?', [$operation, $etape])[0]['preuveJson'];
             // Contrôler la preuve AVANT toute extension d'une étape déjà confirmée.
             if ($preuve !== null && self::json($avant) !== $preuve) throw new PublicationConflit('ABONNEMENT_MODIFIE');
-            $couverture = publicationCouvertureAbonnement(['debut'=>$r['debutAbon'], 'fin'=>$r['finAbon']], $periode);
+            $couverture = $historique ? $decision['periode'] : publicationCouvertureAbonnement(['debut'=>$r['debutAbon'], 'fin'=>$r['finAbon']], $periode);
             $colonnes = array_replace($colonnes, $avant);
         }
         $id = $this->creation($type, $cle, $parametres, $table, $pk, $colonnes, $compatibles ? (int)$compatibles[0][$pk] : null);
-        if ($couverture !== null && ($couverture['debut'] !== $r['debutAbon'] || $couverture['fin'] !== $r['finAbon'])) {
+        if ($couverture !== null && ($historique ? $decision['effet'] === 'extension' : ($couverture['debut'] !== $r['debutAbon'] || $couverture['fin'] !== $r['finAbon']))) {
             // Sous LOCK TABLES ; jamais de réduction, ni de fusion de lignes.
             $this->sql("UPDATE $table SET debutAbon=?,finAbon=? WHERE $pk=?", [$couverture['debut'], $couverture['fin'], $id]);
             $this->pause('update:' . $type);
@@ -246,7 +259,11 @@ class PublicationMoteur
                 $contexte = json_decode($o['contexteJson'], true, 64, JSON_THROW_ON_ERROR); $operation = (string)$o['operationId'];
             } else {
                 $v = $this->verification($p);
+                if ($p['Version'] === PUBLICATION_VERSION_HISTORIQUE && $v['abonnementEquipeLigue']['effet'] === 'refus')
+                    throw new PublicationConflit($v['abonnementEquipeLigue']['diagnostic']);
                 if (!$v['valide'] || $v['revision'] !== $p['RevisionLegacy']) throw new PublicationConflit('REVISION_OU_DESTINATION_INVALIDE');
+                if ($p['Version'] === PUBLICATION_VERSION_HISTORIQUE && $v['abonnementEquipeLigue']['effet'] === 'creation'
+                    && !$p['Destination']['CreerAbonnementEquipeLigue']) throw new PublicationConflit('CREATION_ABONNEMENT_NON_AUTORISEE');
                 $contexte = ['periode' => array_intersect_key($v['donnees']['saison'][0], array_flip(['debut','fin'])),
                     'marqueurEquipeInitial' => $this->marqueurEquipePresent($p), 'attributs' => []];
                 foreach ($p['Joueurs'] as $j) {
@@ -273,7 +290,11 @@ class PublicationMoteur
             }
             $this->pause('intentions');
             // Relecture des périodes à chaque reprise, sans exiger la révision globale initiale.
-            $d = $p['Destination']; $v = $this->verification($p);
+            $d = $p['Destination'];
+            if ($p['Version'] !== PUBLICATION_VERSION_HISTORIQUE) unset($d['CreerAbonnementEquipeLigue']);
+            $v = $this->verification($p);
+            if ($p['Version'] === PUBLICATION_VERSION_HISTORIQUE && $v['abonnementEquipeLigue']['effet'] === 'refus')
+                throw new PublicationConflit($v['abonnementEquipeLigue']['diagnostic']);
             if (!$v['valide'] || array_intersect_key($v['donnees']['saison'][0], array_flip(['debut','fin'])) !== $contexte['periode']) throw new PublicationConflit('CONTEXTE_MODIFIE');
             $appliquees = $this->lignes("SELECT COUNT(*) AS total FROM sync_publication_sous_operations WHERE operationId=? AND etat='appliquee'", [$operation])[0]['total'];
             $creationNonConfirmee = !$contexte['marqueurEquipeInitial'] && $this->marqueurEquipePresent($p);
@@ -284,7 +305,7 @@ class PublicationMoteur
                     'ficId' => 16, 'equipeActive' => 1], $d['EquipeId']);
             $this->confirmer($operation, $courante, $equipe);
             $courante = 'equipe-ligue';
-            $ab = $this->abonnement('equipe-ligue', $equipe, null, $d, $contexte['periode'], $d['CreerEquipe'], $operation, $courante);
+            $ab = $this->abonnement('equipe-ligue', $equipe, null, $d, $contexte['periode'], $p['Version'] === PUBLICATION_VERSION_HISTORIQUE ? $d['CreerAbonnementEquipeLigue'] : $d['CreerEquipe'], $operation, $courante);
             $this->confirmer($operation, $courante, $equipe, $ab, $this->preuveAbonnement('abonEquipeLigue','abonEqLig',$ab));
             $joueurs = []; $ids = [];
             foreach ($p['Joueurs'] as $j) {

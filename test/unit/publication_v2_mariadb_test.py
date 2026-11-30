@@ -103,7 +103,7 @@ def main():
         if resultat.returncode:
             raise RuntimeError(f'Tests PHP : code {resultat.returncode}')
         # Régressions existantes, sans configuration ni réseau déployés.
-        for fichier in ['publication_destinataire_test.php', 'publication_lecture_test.php', 'publication_recherche_test.php']:
+        for fichier in ['publication_destinataire_test.php', 'publication_lecture_test.php', 'publication_recherche_test.php', 'publication_v2_verification_unit_test.php', 'publication_historique_test.php']:
             r = executer('docker', 'exec', '-w', '/projet', nom_php, 'php', '-n', 'test/unit/' + fichier)
             print(r.stdout, end='')
     finally:

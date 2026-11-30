@@ -10,3 +10,6 @@ $publicationMoteurLocal = new PublicationMoteurLocal($connexionFixture, 'fixture
         if (($configuration['interruption'] ?? null) === $point) exit(86);
     });
 putenv('LEGACY_MATCH_ACTIF_TOKEN=fixture-secrete-locale');
+
+// Connexion exclusivement jetable pour les routes de lecture.
+$conn = $connexionFixture;

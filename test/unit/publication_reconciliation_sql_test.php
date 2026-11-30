@@ -2,10 +2,10 @@
 // Reproduction : insertion MyISAM réussie, contrôle historique de précision
 // échoué avant création du registre. Le moteur courant ne recrée pas ce défaut.
 // Saison en précision 6, abonnements en précision 0 : structure du défaut.
-function verifierReconciliationFixture(bool $equipeExistante, bool $identiteExistante = false): void {
+function verifierReconciliationFixture(bool $equipeExistante, bool $identiteExistante = false, bool $historique = false): void {
 global $bd, $m;
 $bd->query('ALTER TABLE TableSaison MODIFY premierMatch DATETIME(6), MODIFY dernierMatch DATETIME(6)');
-$p = planFixture($identiteExistante ? 412 : ($equipeExistante ? 411 : 410));
+$p = planFixture($historique ? 24450 : ($identiteExistante ? 412 : ($equipeExistante ? 411 : 410)));
 $clePublication = 'reconciliation-date';
 if ($equipeExistante) {
     if (!$identiteExistante) {
@@ -34,6 +34,11 @@ if ($equipeExistante) {
         $clePublication .= '-prefixe';
     }
     $p = revisionFixture($p);
+}
+if ($historique) {
+    $p['Version']=PUBLICATION_VERSION_HISTORIQUE;
+    $p['Destination']['CreerAbonnementEquipeLigue']=true;
+    $p=revisionFixture($p); $clePublication.='-v3';
 }
 $indexCible = $identiteExistante ? 1 : 0;
 $c = commandeFixture($p, $clePublication);
@@ -67,6 +72,7 @@ $identite = (int)$bd->query("SELECT legacyId FROM sync_publication_sous_operatio
 $eqLig = (int)$bd->query("SELECT inscriptionId FROM sync_publication_sous_operations WHERE operationId=$op AND type='equipe-ligue'")->fetch_row()[0];
 // Le registre équipe-ligue provient lui aussi des paramètres durables historiques.
 $colonnes = ['equipeId'=>$eq,'ligueId'=>$p['Destination']['LigueId'],'permission'=>30,'debutAbon'=>$contexte['periode']['debut'],'finAbon'=>$contexte['periode']['fin']];
+if ($historique) $colonnes['finAbon']=PUBLICATION_FIN_EQUIPE_LIGUE;
 $hash = strtoupper(hash('sha256', jsonFixture($colonnes)));
 $bd->query("UPDATE sync_publication_cles SET empreinteParametres='$hash' WHERE type='equipe-ligue' AND legacyId=$eqLig");
 $ab = (int)$bd->query("SELECT abonJouEq FROM abonJoueurEquipe WHERE joueurId=$identite AND equipeId=$eq")->fetch_row()[0];
@@ -181,3 +187,5 @@ exigerFixture($m->reconcilierDates($c,$a)[0] === 409, 'Réconciliation terminée
 verifierReconciliationFixture(false);
 verifierReconciliationFixture(true);
 verifierReconciliationFixture(true, true);
+
+verifierReconciliationFixture(false, false, true);

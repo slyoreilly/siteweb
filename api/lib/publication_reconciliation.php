@@ -68,7 +68,7 @@ trait PublicationReconciliation
                     && $e['preuveJson'] === ($preuve === null ? null : self::json($preuve)), 'PREUVE_APPLIQUEE');
             };
             $verifierPreuve($lignes[0], $equipe);
-            $association = function (string $type, ?int $joueur, ?array $appliquee = null) use ($equipe, $d, $contexte, $refuser): int {
+            $association = function (string $type, ?int $joueur, ?array $appliquee = null) use ($equipe, $d, $contexte, $refuser, $p): int {
                 $colonnes = $joueur === null ? ['equipeId'=>$equipe, 'ligueId'=>$d['LigueId']] : ['joueurId'=>$joueur, 'equipeId'=>$equipe];
                 $table = $joueur === null ? 'abonEquipeLigue' : 'abonJoueurEquipe';
                 $pk = $joueur === null ? 'abonEqLig' : 'abonJouEq';
@@ -79,7 +79,9 @@ trait PublicationReconciliation
                     if (publicationIntersection($periode, $contexte['periode'])) $compatibles[] = $r;
                 }
                 $refuser(count($compatibles) === 1, 'ASSOCIATION_ABSENTE_OU_MULTIPLE');
-                $colonnes += ['permission'=>$this->permissions[$type], 'debutAbon'=>$contexte['periode']['debut'], 'finAbon'=>$contexte['periode']['fin']];
+                $historique = $joueur === null && $p['Version'] === PUBLICATION_VERSION_HISTORIQUE;
+                $colonnes += ['permission'=>$this->permissions[$type], 'debutAbon'=>$contexte['periode']['debut'],
+                    'finAbon'=>$historique ? PUBLICATION_FIN_EQUIPE_LIGUE : $contexte['periode']['fin']];
                 $parametres = $colonnes;
                 $explicite = null;
                 if ($appliquee !== null) {
@@ -94,6 +96,7 @@ trait PublicationReconciliation
                     $explicite = (int)$r[$pk];
                 }
                 $cle = ($joueur === null ? '' : $joueur . ':') . $equipe . ':' . $d['LigueId'] . ':' . $d['SaisonId'];
+                if ($historique) $cle = 'historique-v3:' . $cle;
                 return $this->creation($type, $cle, $parametres, $table, $pk, $colonnes, $explicite);
             };
             $ab = $association('equipe-ligue', null, $lignes[1]);

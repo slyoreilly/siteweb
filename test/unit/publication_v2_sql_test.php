@@ -27,7 +27,7 @@ function planFixture(int $n, bool $creerEquipe = true, bool $creerIdentite = tru
 function revisionFixture(array $p): array {
     $d=$p['Destination']; $ids=array_values(array_filter(array_column($p['Joueurs'],'LegacyId'),static fn($x)=>$x!==null)); sort($ids);
     [$sql,$types,$v]=publicationRequeteVerification($d['LigueId'],$d['SaisonId'],$d['EquipeId'],$ids);
-    $p['RevisionLegacy']=publicationConstruireVerification('fixture-locale',$d['LigueId'],$d['SaisonId'],$d['EquipeId'],$ids,publicationLire(connexionFixture(),$sql,$types,$v))['revision'];
+    $p['RevisionLegacy']=publicationConstruireVerification('fixture-locale',$d['LigueId'],$d['SaisonId'],$d['EquipeId'],$ids,publicationLire(connexionFixture(),$sql,$types,$v), $p['Version'] === PUBLICATION_VERSION_HISTORIQUE)['revision'];
     return $p;
 }
 $total=0;
@@ -332,6 +332,7 @@ try {
     catch(RuntimeException $e){exigerFixture(str_starts_with($e->getMessage(),'CONTRAINTE_UNIQUE_MANQUANTE:'),'Index préfixé refusé avant effet');}
 } finally {$bd->query('ALTER TABLE TableJoueur DROP INDEX uq_joueur_creation_publication, ADD UNIQUE KEY uq_joueur_creation_publication(syncCreationPublication)');}
 require __DIR__ . '/publication_abonnements_sql_test.php';
+require __DIR__ . '/publication_historique_sql_test.php';
 require __DIR__ . '/publication_activation_sql_test.php';
 require __DIR__ . '/publication_reconciliation_sql_test.php';
 echo "$total vérifications SQL/HTTP réelles réussies sur MyISAM isolé : ".$bd->server_info.".\n";

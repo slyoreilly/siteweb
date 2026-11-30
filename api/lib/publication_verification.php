@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/publication_lecture.php';
+require_once __DIR__ . '/publication_abonnements.php';
 
 function publicationIdentifiantsExacts(mixed $valeur): array
 {
@@ -69,7 +70,7 @@ function publicationIntersection(array ...$periodes): bool
 }
 
 function publicationConstruireVerification(string $instance, int $ligue, int $saison, ?int $equipe,
-    array $ids, array $lignes): array
+    array $ids, array $lignes, bool $historique = false): array
 {
     $groupes = array_fill_keys(['ligue', 'saison', 'equipe', 'joueur', 'joueurEquipe', 'equipeLigue', 'joueurLigue'], []);
     foreach ($lignes as $ligne) {
@@ -91,7 +92,7 @@ function publicationConstruireVerification(string $instance, int $ligue, int $sa
     $abonnements = array_values(array_filter($groupes['equipeLigue'], static fn($a) =>
         $a['equipeId'] === $equipe && $a['ligueId'] === $ligue && $a['permission'] !== null
         && $a['permission'] < 31 && publicationIntersection($a, $periode)));
-    if ($equipe !== null && (count($groupes['equipe']) !== 1 || count($abonnements) !== 1)) {
+    if ($equipe !== null && (count($groupes['equipe']) !== 1 || (!$historique && count($abonnements) !== 1))) {
         $anomalies[] = 'EQUIPE_HORS_CONTEXTE_OU_PERIODES_MULTIPLES';
     }
     foreach ($groupes['equipeLigue'] as $a) {
@@ -99,6 +100,14 @@ function publicationConstruireVerification(string $instance, int $ligue, int $sa
             && $a['permission'] !== null && $a['permission'] < 31 && !publicationDatesExploitables($a)) {
             $anomalies[] = 'PERIODE_EQUIPE_INEXPLOITABLE';
         }
+    }
+    $decision = null;
+    if ($historique) {
+        $lignesEquipe = array_values(array_filter($groupes['equipeLigue'], static fn($a) =>
+            $a['equipeId'] === $equipe && $a['ligueId'] === $ligue));
+        $decision = publicationDecisionEquipeLigue($lignesEquipe, $periode);
+        if ($equipe !== null && !$lignesEquipe) $decision = ['effet'=>'refus', 'diagnostic'=>'EQUIPE_SANS_HISTORIQUE_ADMISSIBLE'];
+        if ($decision['effet'] === 'refus') $anomalies[] = $decision['diagnostic'];
     }
     $identites = [];
     foreach ($ids as $id) {
@@ -130,9 +139,9 @@ function publicationConstruireVerification(string $instance, int $ligue, int $sa
         $identites[] = ['id' => $id, 'existe' => count($joueurs) === 1,
             'autresAffiliations' => $autres, 'inscriptionsCibles' => $cibles];
     }
-    $revision = strtoupper(hash('sha256', json_encode(['verification-identifiants-v1', $instance,
+    $revision = strtoupper(hash('sha256', json_encode([$historique ? 'verification-historique-v1' : 'verification-identifiants-v1', $instance,
         $ligue, $saison, $equipe, $ids, $groupes], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
-    return ['version' => 'verification-identifiants-v1', 'instance' => $instance,
+    return ($historique ? ['abonnementEquipeLigue' => $decision] : []) + ['version' => $historique ? 'verification-historique-v1' : 'verification-identifiants-v1', 'instance' => $instance,
         'ligueId' => $ligue, 'saisonId' => $saison, 'equipeId' => $equipe,
         'revision' => $revision, 'valide' => !$anomalies, 'lectureComplete' => true,
         'ecrituresAutorisees' => false, 'identites' => $identites,
