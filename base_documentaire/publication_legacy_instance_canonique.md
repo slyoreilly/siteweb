@@ -1,5 +1,14 @@
 # Suppression de la configuration d'instance Legacy — identité canonique
 
+> **Mise à jour ultérieure du 29 novembre 2026 — verrous de déploiement retirés.**
+> Après la présente note, à la demande du propriétaire, l'attestation de destination
+> (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`), la vérification d'empreinte et
+> l'indicateur d'écritures autorisées (`LEGACY_PUBLICATION_ECRITURES_AUTORISEES`)
+> ont été retirés du code. Les mentions ci-dessous les décrivant comme « conservés »
+> ou « inchangés » sont caduques : il n'existe plus de `ECRITURES_BLOQUEES` ni de
+> `DESTINATION_NON_APPROUVEE`. L'identité d'instance canonique (`legacy-principal`),
+> l'authentification, la validation, l'idempotence et le journal restent en place.
+
 Date : 29 novembre 2026. Périmètre : `site-web` seulement. Aucun commit, push,
 déploiement, accès à une base déployée ou publication réelle. Les agents n'ont
 aucun accès aux environnements déployés.
@@ -47,11 +56,11 @@ quelle : Backend et Legacy partagent donc automatiquement la même identité sta
 | `api/lib/publication_activation.php` | Ajout de `PUBLICATION_INSTANCE_CANONIQUE = 'legacy-principal'`. `publicationInstanceConfiguree()` ne lève plus `DESTINATION_NON_CONFIGUREE` : elle retourne une valeur serveur explicite valide si présente (fixtures), sinon l'identité canonique. |
 | `scriptsphp/chargeSecrets.php` | Retrait du chargement de `LEGACY_PUBLICATION_INSTANCE` (`.env.php` et environnement). Le chargeur ne gère plus que le secret `LEGACY_MATCH_ACTIF_TOKEN`, inchangé. |
 | `api/getPublicationVerification.php` | Suppression du `try/catch` autour de `publicationInstanceConfiguree()` (ne peut plus lever). Les autres validations (auth, SQL, paramètres, destination) sont inchangées. |
-| `api/sync/publication-equipe.php` | Suppression de l'appel désormais inutile à `publicationInstanceConfiguree()`. Mapping d'erreur : `DESTINATION_NON_CONFIGUREE` retiré, `DESTINATION_NON_APPROUVEE` conservé. |
-| `api/lib/publication_lecture.php` | Mapping d'erreur `publicationErreur()` : `DESTINATION_NON_CONFIGUREE` retiré, `DESTINATION_NON_APPROUVEE` conservé (503). |
+| `api/sync/publication-equipe.php` | Suppression de l'appel désormais inutile à `publicationInstanceConfiguree()`. Mapping d'erreur : `DESTINATION_NON_CONFIGUREE` retiré (`DESTINATION_NON_APPROUVEE` l'a été ensuite, voir le bandeau). |
+| `api/lib/publication_lecture.php` | Mapping d'erreur `publicationErreur()` : `DESTINATION_NON_CONFIGUREE` retiré (`DESTINATION_NON_APPROUVEE` l'a été ensuite, voir le bandeau). |
 | `docs_configuration_legacy_token.md` | Remplacement de la section d'instance par « Identité de destination (plus aucune configuration) ». Suppression des instructions demandant au propriétaire de définir la variable ; consigne de retrait d'une variable résiduelle. |
 | `test/unit/legacy_token_test.py` | `test_chargement_instance_publication` remplacé par `test_identite_canonique_sans_instance` (canonique sans env, repli sur valeur blanche, override fixture honoré). |
-| `test/unit/publication_activation_sql_test.php` | Sous-test « configuration absente » (attendait `DESTINATION_NON_CONFIGUREE`) adapté : absence → identité canonique → `DESTINATION_NON_APPROUVEE` (l'attestation de fixture ne concorde plus). |
+| `test/unit/publication_activation_sql_test.php` | Sous-test « configuration absente » adapté (absence → identité canonique). Les sous-tests d'attestation et d'activation ont ensuite été retirés avec les verrous ; voir le bandeau. |
 
 ## Dépendances à `LEGACY_PUBLICATION_INSTANCE` supprimées
 
@@ -75,10 +84,11 @@ plus chargée et une valeur blanche/malformée est ignorée au profit de la cano
 - Rejet d'une instance divergente **dans une commande** :
   `publicationValiderPlanV2()` continue d'exiger `Destination.Instance === instance`
   serveur (sinon `PLAN_V2_INVALIDE`, 422).
-- Contrôle de destination `PUBLICATION_DESTINATION_APPROUVEE_SHA256`,
-  authentification Bearer, version de protocole, blocage `ECRITURES_BLOQUEES` et
-  `LEGACY_PUBLICATION_ECRITURES_AUTORISEES` : inchangés. Une indisponibilité
-  réelle reste signalée en 503 ; aucune erreur transformée en 200.
+- Authentification Bearer et version de protocole : inchangés. Le contrôle de
+  destination `PUBLICATION_DESTINATION_APPROUVEE_SHA256`, le blocage
+  `ECRITURES_BLOQUEES` et `LEGACY_PUBLICATION_ECRITURES_AUTORISEES` ont ensuite été
+  **retirés** (voir le bandeau). Une indisponibilité réelle reste signalée en 503 ;
+  aucune erreur transformée en 200.
 
 ## Tests
 
@@ -115,10 +125,11 @@ des fichiers PHP a été relue manuellement (aucun lint PHP possible).
   Résultat vide ou uniquement `legacy-principal` → compatible. Toute autre valeur
   exige une réconciliation administrative explicite, jamais une réécriture
   silencieuse.
-- **Attestation de destination** : `PUBLICATION_DESTINATION_APPROUVEE_SHA256`
-  couvre `{serveur, port, transport, base, instance}`. L'attestation installée
-  lors d'un futur déploiement doit être calculée avec l'instance `legacy-principal`
-  (via `publicationEmpreinteDestination()`), dans un changement de code revu.
+- **Attestation de destination** : `PUBLICATION_DESTINATION_APPROUVEE_SHA256` et
+  `publicationEmpreinteDestination()` ont été **retirés** (voir le bandeau). La
+  publication ne vérifie plus que la base connectée correspond à une destination
+  approuvée : le propriétaire doit s'assurer autrement que la connexion déployée
+  (`scriptsphp/defenvvar.php`) pointe bien vers l'installation Legacy voulue.
 
 ## Modifications attendues côté Backend / Legacy
 

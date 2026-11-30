@@ -1,29 +1,24 @@
 <?php
 // Inclus par publication_v2_sql_test.php, exclusivement sur sa base jetable.
-// Copie éphémère : attestation du serveur SQL de fixture, sans modifier le dépôt.
+// Copie éphémère de la destination de publication, sans modifier le dépôt.
+// Depuis le retrait des verrous de déploiement, la publication ne dépend plus
+// d'une attestation de destination (PUBLICATION_DESTINATION_APPROUVEE_SHA256)
+// ni d'un indicateur d'écritures autorisées (LEGACY_PUBLICATION_ECRITURES_AUTORISEES) :
+// seules l'authentification, la validation et l'idempotence sont vérifiées ici.
 $racineActivation = '/tmp/activation-' . $base;
 foreach (['api/lib', 'api/sync', 'scriptsphp'] as $dossier) mkdir($racineActivation . '/' . $dossier, 0700, true);
 foreach (glob('/projet/api/lib/publication_*.php') as $fichier) {
-    $code = file_get_contents($fichier);
-    if (basename($fichier) === 'publication_activation.php') {
-        $identite = $bd->query('SELECT @@hostname AS serveur, @@port AS port, DATABASE() AS base')->fetch_assoc();
-        $identite['transport'] = $bd->host_info;
-        $empreinteDestination = publicationEmpreinteDestination($identite, 'fixture-locale');
-        $code = str_replace("const PUBLICATION_DESTINATION_APPROUVEE_SHA256 = '';",
-            "const PUBLICATION_DESTINATION_APPROUVEE_SHA256 = '$empreinteDestination';", $code);
-    }
-    file_put_contents($racineActivation . '/api/lib/' . basename($fichier), $code);
+    copy($fichier, $racineActivation . '/api/lib/' . basename($fichier));
 }
 copy('/projet/api/sync/publication-equipe.php', $racineActivation . '/api/sync/publication-equipe.php');
 copy('/projet/api/getPublicationDestination.php', $racineActivation . '/api/getPublicationDestination.php');
 file_put_contents($racineActivation . '/scriptsphp/chargeSecrets.php', '<?php // Aucun secret de dépôt.');
 $cheminConfigurationActivation = $racineActivation . '/configuration.json';
-$configActivation = ['base' => $base, 'instance' => 'fixture-locale', 'active' => '1'];
+$configActivation = ['base' => $base, 'instance' => 'fixture-locale'];
 file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
 $initialisationActivation = '<?php $c = json_decode(file_get_contents(__DIR__ . "/configuration.json"), true);'
     . 'putenv("LEGACY_MATCH_ACTIF_TOKEN=fixture-secrete-locale");'
-    . 'putenv("LEGACY_PUBLICATION_INSTANCE=" . $c["instance"]);'
-    . 'putenv("LEGACY_PUBLICATION_ECRITURES_AUTORISEES=" . $c["active"]);';
+    . 'putenv("LEGACY_PUBLICATION_INSTANCE=" . $c["instance"]);';
 file_put_contents($racineActivation . '/initialiser.php', $initialisationActivation);
 // Remplace seulement le fournisseur de connexion dans la copie isolée.
 file_put_contents($racineActivation . '/scriptsphp/defenvvar.php', '<?php '
@@ -46,35 +41,25 @@ try {
         if ($socket) { fclose($socket); break; }
         usleep(20000);
     }
-    $commandeActivation = commandeFixture(planFixture(8800), 'activation-configuree');
+    $commandeActivation = commandeFixture(planFixture(8800), 'activation-sans-attestation');
+    $enveloppeActivation = json_decode($commandeActivation, true);
+    // Découverte de la destination : sans attestation préalable ni 503.
     $decouverte = $httpActivation('GET', '', null, 'fixture-secrete-locale', '/api/getPublicationDestination.php');
     exigerFixture($decouverte === [200, ['version' => 'destination-publication-v1', 'instance' => 'fixture-locale']],
         'Activation : découverte automatique de la destination ' . jsonFixture($decouverte));
-    $enveloppeActivation = json_decode($commandeActivation, true);
+    // Authentification conservée.
     exigerFixture($httpActivation('POST', '', $commandeActivation, 'faux')[0] === 401, 'Activation : authentification conservée');
+    // Consultation d'une clé inconnue : 404 absente, sans attestation préalable.
+    exigerFixture($httpActivation('GET', '?cleIdempotence=activation-inconnue&empreinte=' . str_repeat('A', 64)) === [404, ['etat' => 'absente']],
+        'Activation : clé inconnue -> 404 absente');
+    // POST accepté directement, INSERT SQL réels, sans verrou de déploiement.
     [$statutActivation, $recuActivation] = $httpActivation('POST', '', $commandeActivation);
-    exigerFixture($statutActivation === 200, 'Activation : factory configurée et INSERT SQL réels ' . jsonFixture([$statutActivation, $recuActivation]));
+    exigerFixture($statutActivation === 200, 'Activation : INSERT SQL réels sans attestation ni activation ' . jsonFixture([$statutActivation, $recuActivation]));
+    // Idempotence : même clé, même reçu.
     exigerFixture($httpActivation('POST', '', $commandeActivation) === [200, $recuActivation], 'Activation : même clé, même reçu');
-    $suiteActivation = '?cleIdempotence=activation-configuree&empreinte=' . $enveloppeActivation['empreinte'];
-    $configActivation['active'] = '0';
-    file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
-    exigerFixture($httpActivation('POST', '', $commandeActivation)[0] === 503, 'Activation : suspension POST');
-    exigerFixture($httpActivation('GET', $suiteActivation) === [200, $recuActivation], 'Activation : reçu disponible pendant suspension');
-    $configActivation['active'] = '1';
-    $configActivation['instance'] = 'autre-instance';
-    file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
-    exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_APPROUVEE', 'Activation : changement instance refusé');
-    $configActivation['instance'] = 'fixture-locale';
-    $configActivation['base'] = 'information_schema';
-    file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
-    exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_APPROUVEE', 'Activation : changement base refusé avant écriture');
-    $configActivation['base'] = $base;
-    // Instance absente : plus de DESTINATION_NON_CONFIGUREE. La résolution retombe
-    // sur l'identité canonique du protocole ; l'attestation de fixture (fixture-locale)
-    // ne concorde alors plus, d'où DESTINATION_NON_APPROUVEE, sans erreur de config.
-    $configActivation['instance'] = '';
-    file_put_contents($cheminConfigurationActivation, jsonFixture($configActivation));
-    exigerFixture($httpActivation('POST', '', $commandeActivation)[1]['etat'] === 'DESTINATION_NON_APPROUVEE', 'Activation : absence d\'instance -> identité canonique, plus de NON_CONFIGUREE');
+    // Reprise par la clé d'origine : le reçu reste consultable.
+    $suiteActivation = '?cleIdempotence=activation-sans-attestation&empreinte=' . $enveloppeActivation['empreinte'];
+    exigerFixture($httpActivation('GET', $suiteActivation) === [200, $recuActivation], 'Activation : reprise par la clé d\'origine');
 } finally {
     proc_terminate($serveurActivation); proc_close($serveurActivation);
 }

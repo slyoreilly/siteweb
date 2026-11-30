@@ -15,7 +15,9 @@ class PublicationMoteur
 
     public static function pourDestinationConfiguree(mysqli $bd): self
     {
-        $instance = publicationVerifierConnexion($bd);
+        // Identité d'instance résolue par le protocole, sans attestation de
+        // destination : elle fixe les clés du journal et de l'idempotence.
+        $instance = publicationInstanceConfiguree();
         return new self($bd, $instance, ['equipe-ligue' => 30, 'joueur-equipe' => 30]);
     }
 

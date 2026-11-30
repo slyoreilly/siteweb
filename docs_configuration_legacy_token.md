@@ -1,5 +1,16 @@
 # Configuration du jeton des routes Legacy
 
+> **Mise à jour du 29 novembre 2026 — verrous de déploiement retirés.** À la
+> demande du propriétaire, l'attestation de destination
+> (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`), la vérification d'empreinte de
+> destination et l'indicateur d'écritures autorisées
+> (`LEGACY_PUBLICATION_ECRITURES_AUTORISEES`) ont été retirés du code. La
+> publication (GET comme POST) s'exécute désormais sans attestation ni activation ;
+> il n'existe plus de réponse `503 ECRITURES_BLOQUEES` ni `DESTINATION_NON_APPROUVEE`.
+> L'authentification Bearer, la validation des paramètres et identités, l'idempotence,
+> le journal durable, la protection anti-doublons et les contrôles d'accès sont
+> conservés. Les passages ci-dessous décrivant ces verrous comme actifs sont caducs.
+
 Les deux routes chargent `scriptsphp/chargeSecrets.php` avant `getenv()` et
 avant toute connexion SQL. `defenvvar.php` et son modèle utilisent le même
 chargeur. Le jeton n'a aucune valeur par défaut et ne reprend aucun autre secret.
@@ -55,11 +66,13 @@ navigateur, et reste stable au redémarrage, redéploiement et à la reprise.
   profit de l'identité canonique. Aucune requête HTTP ne peut influencer la
   résolution.
 
-Les autres validations sont inchangées : authentification Bearer, connexion SQL,
-contrôle de destination (`PUBLICATION_DESTINATION_APPROUVEE_SHA256`) et version du
-protocole. Une indisponibilité réelle (secret absent, SQL en échec, attestation
-non concordante) reste signalée en 503 ; seule l'ancienne erreur de configuration
-`DESTINATION_NON_CONFIGUREE` disparaît.
+Les autres validations sont inchangées : authentification Bearer, connexion SQL
+et version du protocole. Le contrôle de destination
+(`PUBLICATION_DESTINATION_APPROUVEE_SHA256`) a été **retiré** (voir le bandeau en
+tête) : il n'y a plus d'erreur `DESTINATION_NON_APPROUVEE`. Une indisponibilité
+réelle (secret absent, SQL en échec) reste signalée en 503 ; les anciennes erreurs
+de configuration `DESTINATION_NON_CONFIGUREE` et de déploiement `ECRITURES_BLOQUEES`
+ont disparu.
 
 ## Déploiement manuel
 

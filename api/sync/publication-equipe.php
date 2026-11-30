@@ -14,11 +14,6 @@ try {
         && isset($publicationMoteurLocal) && $publicationMoteurLocal instanceof PublicationMoteurLocal) {
         $moteur = $publicationMoteurLocal;
     } else {
-        if (($_SERVER['REQUEST_METHOD'] === 'POST' && !publicationEcrituresActivees())
-            || PUBLICATION_DESTINATION_APPROUVEE_SHA256 === '') {
-            publicationRepondre(503, ['etat' => 'ECRITURES_BLOQUEES',
-                'detail' => 'Destination à attester dans le code et première écriture à autoriser séparément.']);
-        }
         require_once __DIR__ . '/../lib/publication_moteur.php';
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         // Source de connexion identique aux recherches et vérifications Legacy.
@@ -36,9 +31,5 @@ try {
         publicationRepondre(422, ['etat' => $erreur->getMessage()]);
     }
 } catch (Throwable $erreur) {
-    if ($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE') {
-        publicationRepondre(503, ['etat' => $erreur->getMessage(),
-            'detail' => 'La destination Legacy connectée ne correspond pas à la destination approuvée.']);
-    }
     publicationErreur($erreur);
 }

@@ -109,30 +109,16 @@ $commande = ['cleIdempotence' => str_repeat('é', 128),
 exigerPublication(publicationDecoderCommande(json_encode($commande))[0]['cleIdempotence'] === str_repeat('é', 128));
 $commande['cleIdempotence'] .= 'a';
 refuserPublication(static fn() => publicationDecoderCommande(json_encode($commande)));
-foreach ([['POST', '', 401], ['GET', 'Bearer faux', 401], ['POST', 'Bearer jeton-test-local', 503],
-    ['GET', 'Bearer jeton-test-local', 503], ['DELETE', '', 405]] as [$methode, $autorisation, $statut]) {
+// L'authentification et la vérification de méthode restent appliquées avant
+// toute connexion : ces cas se résolvent sans base ni réseau. Les verrous de
+// déploiement (attestation de destination, indicateur d'écritures autorisées)
+// ayant été retirés, un appel authentifié n'est plus refusé par un 503
+// ECRITURES_BLOQUEES ; le chemin d'écriture réel est couvert par les tests SQL.
+foreach ([['POST', '', 401], ['GET', 'Bearer faux', 401], ['DELETE', '', 405]] as [$methode, $autorisation, $statut]) {
     $processus = proc_open([PHP_BINARY, '-n', __FILE__, 'route', $methode, $autorisation],
         [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $canaux);
     $sortie = stream_get_contents($canaux[1]); $erreurs = stream_get_contents($canaux[2]);
     fclose($canaux[1]); fclose($canaux[2]);
     exigerPublication(proc_close($processus) === 0 && str_ends_with($sortie, '|HTTP=' . $statut) && $erreurs === '');
-    if ($statut === 503) exigerPublication(str_contains($sortie, 'ECRITURES_BLOQUEES'));
 }
-$identiteActivation = ['serveur' => 'sql-fixture', 'port' => '3306', 'base' => 'fixture', 'transport' => 'fixture via TCP/IP'];
-$empreinteActivation = publicationEmpreinteDestination($identiteActivation, 'fixture-locale');
-publicationVerifierDestination($identiteActivation, 'fixture-locale', $empreinteActivation);
-foreach (['serveur', 'port', 'base', 'transport', 'instance', 'attestation'] as $champ) {
-    $autre = $identiteActivation;
-    if (isset($autre[$champ])) $autre[$champ] .= '-autre';
-    try {
-        publicationVerifierDestination($autre, $champ === 'instance' ? 'autre' : 'fixture-locale',
-            $champ === 'attestation' ? '' : $empreinteActivation);
-        throw new LogicException('Changement de destination accepté');
-    } catch (RuntimeException $erreur) { exigerPublication($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE'); }
-}
-foreach (['0', 'true', 'oui', '', '1'] as $valeurActivation) {
-    putenv('LEGACY_PUBLICATION_ECRITURES_AUTORISEES=' . $valeurActivation);
-    exigerPublication(publicationEcrituresActivees() === ($valeurActivation === '1'));
-}
-putenv('LEGACY_PUBLICATION_ECRITURES_AUTORISEES');
 echo "$total vérifications destinataire réussies, sans base ni réseau.\n";

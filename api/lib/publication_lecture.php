@@ -21,7 +21,6 @@ function publicationConnexion(): mysqli
     publicationAuthentifier();
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     require __DIR__ . '/../../scriptsphp/defenvvar.php';
-    if (PUBLICATION_DESTINATION_APPROUVEE_SHA256 !== '') publicationVerifierConnexion($conn);
     $conn->set_charset('utf8mb4');
     $conn->query('START TRANSACTION READ ONLY');
     return $conn;
@@ -94,8 +93,5 @@ function publicationJoueur(array $ligne): array
 function publicationErreur(Throwable $erreur): never
 {
     error_log('[publication-lecture] ' . $erreur->getMessage());
-    if ($erreur->getMessage() === 'DESTINATION_NON_APPROUVEE') {
-        publicationRepondre(503, ['etat' => $erreur->getMessage()]);
-    }
     publicationRepondre(503, ['etat' => 'erreur_consultation']);
 }
