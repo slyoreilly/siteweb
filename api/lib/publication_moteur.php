@@ -4,11 +4,13 @@ require_once __DIR__ . '/publication_commande.php';
 require_once __DIR__ . '/publication_verification.php';
 require_once __DIR__ . '/publication_activation.php';
 require_once __DIR__ . '/publication_abonnements.php';
+require_once __DIR__ . '/publication_reconciliation.php';
 
 final class PublicationConflit extends RuntimeException {}
 
 class PublicationMoteur
 {
+    use PublicationReconciliation;
     private mysqli $bd;
     private string $instance;
     private array $permissions;
@@ -43,14 +45,15 @@ class PublicationMoteur
     private function lignes(string $sql, array $v = []): array { return $this->sql($sql, $v)->get_result()->fetch_all(MYSQLI_ASSOC); }
     private static function json(mixed $v): string { return json_encode($v, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
     private function pause(string $point): void { if ($this->interruption) ($this->interruption)($point); }
-    private function verrouiller(): void
+    private function verrouiller(bool $reconciliation = false): void
     {
         // LOCK TABLES protège aussi contre les writers historiques sans GET_LOCK.
         // Pas de transaction englobante ni de ROLLBACK prétendument MyISAM.
         $this->bd->query('LOCK TABLES Ligue READ, TableSaison READ, TableEquipe WRITE, TableJoueur WRITE,
             abonEquipeLigue WRITE, abonJoueurEquipe WRITE,
             abonJoueurEquipe AS publicationInscriptionIndirecte WRITE, abonJoueurLigue READ,
-            sync_publication_operations WRITE, sync_publication_cles WRITE, sync_publication_sous_operations WRITE');
+            sync_publication_operations WRITE, sync_publication_cles WRITE, sync_publication_sous_operations WRITE'
+            . ($reconciliation ? ', sync_publication_reconciliations WRITE' : ''));
     }
     public function consulter(string $cle, string $empreinte): array
     {
@@ -146,6 +149,8 @@ class PublicationMoteur
         $marqueur = hash('sha256', $type . "\0" . $this->instance . "\0" . $cle);
         $hash = strtoupper(hash('sha256', self::json($params)));
         $registre = $this->lignes('SELECT * FROM sync_publication_cles WHERE marqueur=?', [$marqueur]);
+        if ($this->lectureReconciliation && $registre && ($registre[0]['instance'] !== $this->instance || $registre[0]['type'] !== $type))
+            throw new PublicationConflit('REGISTRE_DIVERGENT');
         if ($registre && $registre[0]['empreinteParametres'] !== $hash) throw new PublicationConflit('CLE_TECHNIQUE_DIVERGENTE');
         $preuve = $this->lignes("SELECT * FROM $table WHERE syncCreationPublication=UNHEX(?)", [$marqueur]);
         if ($preuve) foreach ($colonnes as $champ => $valeur) {
@@ -158,6 +163,7 @@ class PublicationMoteur
             $id = $explicite;
         } else {
             if (!$preuve) {
+                if ($this->lectureReconciliation) throw new PublicationConflit('RECONCILIATION_EFFET_ABSENT');
                 if ($registre) throw new PublicationConflit('EFFET_DISPARU');
                 // Les attributs initiaux peuvent évoluer à l'étape attributs :
                 // ils ne font pas partie de la preuve immuable à la reprise.
@@ -174,6 +180,10 @@ class PublicationMoteur
         }
         if ($registre && (int)$registre[0]['legacyId'] !== $id) throw new PublicationConflit('REGISTRE_DIVERGENT');
         if (!$registre) {
+            if ($this->lectureReconciliation) {
+                $this->registreAReconstruire = [$marqueur, $this->instance, $type, $id, $hash];
+                return $id;
+            }
             try { $this->sql('INSERT INTO sync_publication_cles (marqueur,instance,type,legacyId,empreinteParametres) VALUES (?,?,?,?,?)', [$marqueur, $this->instance, $type, $id, $hash]); }
             catch (mysqli_sql_exception $e) { if ($e->getCode() === 1062) throw new PublicationConflit('IDENTITE_DEJA_LIEE'); throw $e; }
         }

@@ -72,6 +72,8 @@ def main():
             if executer(*client, entree=lecture).stdout != donnees or executer(*client, entree=index).stdout != index_avant:
                 raise RuntimeError('Migration ayant modifié les données ou index historiques : ' + table)
         print('Sept instructions DDL : données, PK et index historiques préservés.', flush=True)
+        executer(*client, entree=f'USE {base};\n' +
+                 (racine / 'test/sql/publication_reconciliation_migration.sql').read_text(encoding='utf-8'))
         for fichier in ['publication_v2_verifications.sql', 'publication_v2_apres_migration.sql']:
             executer(*client, entree=f'USE {base};\n' +
                      (racine / 'test/sql' / fichier).read_text(encoding='utf-8'))

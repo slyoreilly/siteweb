@@ -333,4 +333,5 @@ try {
 } finally {$bd->query('ALTER TABLE TableJoueur DROP INDEX uq_joueur_creation_publication, ADD UNIQUE KEY uq_joueur_creation_publication(syncCreationPublication)');}
 require __DIR__ . '/publication_abonnements_sql_test.php';
 require __DIR__ . '/publication_activation_sql_test.php';
+require __DIR__ . '/publication_reconciliation_sql_test.php';
 echo "$total vérifications SQL/HTTP réelles réussies sur MyISAM isolé : ".$bd->server_info.".\n";
