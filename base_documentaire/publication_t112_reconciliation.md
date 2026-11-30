@@ -2,7 +2,15 @@
 
 Implémentation locale uniquement. Aucun accès aux bases déployées, aucune migration ni publication réelle effectuée par l’agent. Le correctif de normalisation et d’extension existant est conservé.
 
-La commande CLI réconcilie exclusivement `CREATION_DIVERGENTE:debutAbon` ou `CREATION_DIVERGENTE:finAbon` sur une création joueur-équipe retrouvée par son marqueur unique. Elle exige un préfixe entièrement appliqué, une équipe et des identités créées et marquées, leurs registres et preuves intacts, des étapes suivantes sans preuve, et des dates exactement équivalentes selon la normalisation existante. Les réutilisations de lignes préexistantes, extensions de périodes, autres diagnostics et réparations multiples sont refusés. Un refus doit être investigué, jamais contourné par UPDATE/DELETE manuel des journaux.
+La commande CLI réconcilie exclusivement `CREATION_DIVERGENTE:debutAbon` ou `CREATION_DIVERGENTE:finAbon` sur une création joueur-équipe retrouvée par son marqueur unique. Elle exige un préfixe entièrement appliqué, les registres et preuves intacts, des étapes suivantes sans preuve, et des dates exactement équivalentes selon la normalisation existante. L'équipe et les identités du préfixe peuvent avoir été créées et marquées, ou sélectionnées explicitement dans le plan. Les associations déjà appliquées peuvent également être préexistantes. L'abonnement cible doit toujours être une création marquée ; sa réutilisation sans marqueur, les extensions de périodes pendant la réconciliation, les autres diagnostics et les réparations multiples sont refusés. Un refus doit être investigué, jamais contourné par UPDATE/DELETE manuel des journaux.
+
+### Équipe Legacy préexistante
+
+Le moteur ordinaire conserve pour une équipe sélectionnée (`CreerEquipe=false`) : l'identifiant explicite de destination dans le plan, les paramètres et leur empreinte dans la sous-opération `equipe`, son état `appliquee` et son `legacyId`, ainsi que le registre `sync_publication_cles` liant la clé technique à cet identifiant et à l'empreinte du nom demandé. `preuveJson=NULL` et l'absence de marqueur dans `TableEquipe` sont normaux. Aucune preuve de création ne doit être inventée.
+
+La réconciliation utilise cet identifiant explicite, contrôle l'existence de l'équipe, le registre et ses empreintes, la concordance avec l'autorisation et la sous-opération durable, puis la validité actuelle de la destination ligue/saison. Pour une création demandée, la résolution par marqueur reste obligatoire. Un marqueur correspondant présent est toujours vérifié par le résolveur ordinaire.
+
+L'association équipe-ligue appliquée est vérifiée par son identifiant durable, son équipe et sa ligue, l'unicité de la période intersectante, sa permission valide, sa couverture complète de la période demandée, son registre technique et sa preuve exacte (permission et dates). Sa permission historique et une période plus large peuvent être conservées. Le même contrôle s'applique aux associations joueur-équipe déjà appliquées ; les identités sélectionnées utilisent leur identifiant explicite et leur registre durable. Aucun effet du préfixe ne peut nécessiter une reconstruction de registre. Seul le registre manquant de la création cible peut être reconstruit après toutes les vérifications.
 
 ## Préparation par le propriétaire
 
@@ -111,3 +119,30 @@ Provenance de l’environnement : le tag `percona:5.7.44-48` était absent local
 Incidents préparatoires résolus : arrêt de Docker pendant le téléchargement (`unexpected EOF`), puis extraction locale défectueuse (utilisateur `mysql` absent, `/bin/bash` inexécutable, fichiers extraits vides). Les archives des couches contenaient pourtant les fichiers valides. Les dix empreintes non compressées ont été vérifiées contre la configuration officielle. Les couches ont été réimportées avec pour seule modification l’ajout du répertoire vide `/validation-percona-locale` dans la couche de base, afin de forcer une nouvelle extraction sans réutiliser le cache défectueux. Aucun exécutable ou fichier de configuration Percona n’a été modifié. Identifiant de l’image locale utilisée pour le passage réussi : `sha256:60ddbe78e483b4fd9dbbc3828bd1f826459e98bea8fe55e992f031d248ed909b`. La version réelle a été vérifiée avant les tests puis par le lanceur lui-même.
 
 Cette validation confirme le fonctionnement sur la version SQL cible dans la fixture isolée ; elle ne constitue pas une vérification de l’installation Legacy déployée. Aucun commit, push, déploiement ou contact avec les systèmes déployés.
+
+### Correctif de réutilisation — validation du 30 novembre 2026
+
+Suite complète réexécutée après le correctif avec
+`python test/unit/publication_v2_mariadb_test.py --image percona:5.7.44-48` :
+**439 vérifications SQL/HTTP + 55 + 13 + 31 vérifications PHP = 538 réussites**, code de sortie 0.
+Version retournée : `5.7.44-48`, tables métier MyISAM et journaux InnoDB,
+`sql_mode=NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, `innodb_page_size=16384`,
+`innodb_flush_log_at_trx_commit=2`. Même image locale que la validation précédente.
+
+Trois scénarios complets couvrent désormais l'équipe créée, l'équipe préexistante,
+puis un préfixe comprenant également une identité et un abonnement joueur-équipe
+préexistants sans marqueur, avec permission historique et période plus large.
+Le deuxième reproduit la clé `76875624-106b-4535-b0ee-8c0c4bce42c2`, l'équipe `1969`,
+l'association `2352`, l'identité créée `16085`, l'abonnement créé `15665`, la
+destination ligue `105` / saison `667` et les dates indiquées ci-dessus. L'instance
+reste volontairement `fixture-locale` ; aucun accès à la destination déployée.
+
+Chaque scénario passe par l'interruption après insertion, le conflit historique,
+les refus sans mutation, l'annulation atomique avant COMMIT, la réconciliation,
+la reprise et le reçu idempotent, sans doublon dans les quatre tables métier.
+La réconciliation seule laisse les quatre tables métier identiques. Les cas de
+réutilisation vérifient en plus les refus pour identifiant d'équipe durable
+divergent, registre divergent ou absent, empreinte divergente, preuve
+d'association absente, permission modifiée, mauvaise ligue, période modifiée
+et association multiple. Les protections antérieures restent exercées dans les
+trois scénarios. `git diff --check` réussit. Aucun commit, push ou déploiement.
