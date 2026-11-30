@@ -63,4 +63,36 @@ $p=planFixture(24416);$p['Version']=PUBLICATION_VERSION_HISTORIQUE;$p['Destinati
 $c=commandeFixture($p,'nouvelle-v3');exigerFixture(moteurFixture()->executer($c)[0]===200,'Nouvelle équipe explicitement autorisée v3');
 exigerFixture(publicationDecisionEquipeLigue([],['debut'=>'2051-01-01','fin'=>'2052-01-01'])['diagnostic']==='SAISON_HORS_CONVENTION_2050','Saison future au-delà de 2050 refusée');
 
+// ─── Mandat réutilisation Legacy malgré anomalies historiques ──────────────────
+// Cas réel 1 — Équipe 1859 (abonnement 2707) : période inversée (bornes valides),
+// permission 30, entièrement antérieure à la saison cible. Intervalle prouvé vide :
+// l'équipe est réutilisée par création conventionnelle jusqu'en 2050. La ligne
+// historique inversée n'est ni supprimée ni modifiée. Reprise et répétition idempotentes.
+$p=historiqueFixture(24420,'2023-11-30','2023-11-29');$eq=$p['Destination']['EquipeId'];
+$bd->query("UPDATE abonEquipeLigue SET permission=30 WHERE equipeId=$eq");
+$avant=$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC);
+$p['Destination']['CreerAbonnementEquipeLigue']=true;$p=revisionFixture($p);
+$nombre=compteFixture('TableEquipe');$c=commandeFixture($p,'historique-1859-inversee');
+exigerFixture(terminerFixture(cliFixture($c,'insert:equipe-ligue'))[0]===86,'1859 : interruption après INSERT abonnement historique');
+[$s,$r]=moteurFixture()->executer($c);
+exigerFixture($s===200 && $r['EquipeId']===$eq && compteFixture('TableEquipe')===$nombre,'1859 : équipe Legacy réutilisée, aucune création d\'équipe '.jsonFixture($r));
+$apres=$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC);
+exigerFixture(count($apres)===2 && $avant[0]===$apres[0],'1859 : période inversée historique strictement conservée');
+exigerFixture($apres[1]['debutAbon']==='2026-01-01 00:00:00' && $apres[1]['finAbon']===PUBLICATION_FIN_EQUIPE_LIGUE && $apres[1]['permission']==='30','1859 : couverture conventionnelle jusqu\'en 2050');
+exigerFixture(moteurFixture()->executer($c)===[200,$r] && $apres===$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC),'1859 : reprise et répétition sans doublon');
+
+// Cas réel 2 — Équipe 2350 (abonnement 3115) : une seule ligne couvre déjà la saison
+// jusqu'en 2050 ; l'abonnement 3333, antérieur, chevauche l'ancienne couverture.
+// Réutilisation pure : aucune modification de période, aucune collision ; idempotente.
+$p=historiqueFixture(24421,'2020-01-01','2050-01-01');$eq=$p['Destination']['EquipeId'];
+$bd->query("INSERT INTO abonEquipeLigue (equipeId,ligueId,permission,debutAbon,finAbon) VALUES ($eq,1,10,'2021-01-01','2022-01-01')");
+$p['Destination']['CreerAbonnementEquipeLigue']=false;$p=revisionFixture($p);
+$avant=$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC);
+$c=commandeFixture($p,'historique-2350-chevauchement');
+[$s,$r]=moteurFixture()->executer($c);
+exigerFixture($s===200 && $r['EquipeId']===$eq,'2350 : réutilisation autorisée malgré chevauchement historique antérieur '.jsonFixture($r));
+$apres=$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC);
+exigerFixture($avant===$apres,'2350 : aucune modification des périodes historiques');
+exigerFixture(moteurFixture()->executer($c)===[200,$r] && $apres===$bd->query("SELECT * FROM abonEquipeLigue WHERE equipeId=$eq ORDER BY abonEqLig")->fetch_all(MYSQLI_ASSOC),'2350 : répétition idempotente');
+
 require __DIR__ . '/publication_historique_lecture_sql_test.php';

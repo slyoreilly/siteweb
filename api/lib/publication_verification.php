@@ -50,15 +50,37 @@ function publicationRequeteVerification(int $ligue, int $saison, ?int $equipe, a
     return [$sql, str_repeat('i', count($valeurs)), $valeurs];
 }
 
+// Une borne seule est exploitable : chaîne, format Legacy reconnu, date réelle
+// sans avertissement (0000-00-00 et dates « zéro » restent donc refusées).
+function publicationBorneExploitable(mixed $date): bool
+{
+    if (!is_string($date) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?: [0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?)?$/D', $date)) return false;
+    $analyse = date_parse($date);
+    return !$analyse['error_count'] && !$analyse['warning_count'];
+}
+
 function publicationDatesExploitables(array $periode): bool
 {
     foreach (['debut', 'fin'] as $borne) {
-        $date = $periode[$borne] ?? null;
-        if (!is_string($date) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}(?: [0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?)?$/D', $date)) return false;
-        $analyse = date_parse($date);
-        if ($analyse['error_count'] || $analyse['warning_count']) return false;
+        if (!publicationBorneExploitable($periode[$borne] ?? null)) return false;
     }
     return $periode['debut'] <= $periode['fin'];
+}
+
+// Période dont les deux bornes sont des dates valides mais dont le début NORMALISÉ
+// est strictement postérieur à la fin : intervalle vide. Par construction, elle ne
+// peut chevaucher aucune fenêtre (publicationIntersection* renvoie toujours faux,
+// car min(fin) < début <= max(début)). La normalisation est identique à celle du
+// test de collision, pour que la preuve de non-collision reste exacte. On peut donc
+// l'écarter de la SEULE décision de couverture, sans la supprimer ni la modifier.
+// Toute autre inexploitabilité (borne absente, date zéro ambiguë, intervalle dont
+// la vacuité n'est pas prouvée) reste refusée.
+function publicationPeriodeVideCertaine(array $periode): bool
+{
+    foreach (['debut', 'fin'] as $borne) {
+        if (!publicationBorneExploitable($periode[$borne] ?? null)) return false;
+    }
+    return publicationDateEquipeLigue($periode['debut']) > publicationDateEquipeLigue($periode['fin']);
 }
 
 function publicationIntersection(array ...$periodes): bool
@@ -96,8 +118,11 @@ function publicationConstruireVerification(string $instance, int $ligue, int $sa
         $anomalies[] = 'EQUIPE_HORS_CONTEXTE_OU_PERIODES_MULTIPLES';
     }
     foreach ($groupes['equipeLigue'] as $a) {
+        // Mêmes règles que la décision : une période prouvée vide n'est pas une anomalie
+        // bloquante, elle ne peut heurter aucune fenêtre et n'est ni lue ni modifiée.
         if ($equipe !== null && $a['equipeId'] === $equipe && $a['ligueId'] === $ligue
-            && $a['permission'] !== null && $a['permission'] < 31 && !publicationDatesExploitables($a)) {
+            && $a['permission'] !== null && $a['permission'] < 31
+            && !publicationDatesExploitables($a) && !publicationPeriodeVideCertaine($a)) {
             $anomalies[] = 'PERIODE_EQUIPE_INEXPLOITABLE';
         }
     }

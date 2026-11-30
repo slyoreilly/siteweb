@@ -24,7 +24,11 @@ function publicationDecisionEquipeLigue(array $lignes, array $saison): array
     if (!publicationDatesExploitables($saison)) return $refus('SAISON_INEXPLOITABLE');
     $compatibles = []; $historique = false;
     foreach ($lignes as $index => $ligne) {
-        if (!publicationDatesExploitables($ligne)) return $refus('PERIODE_EQUIPE_INEXPLOITABLE');
+        // Une période inexploitable mais prouvée vide (inversée, bornes valides) ne
+        // peut toucher aucune fenêtre : on la conserve comme historique admissible
+        // mais elle n'est ni candidate à la couverture ni source de collision.
+        if (!publicationDatesExploitables($ligne) && !publicationPeriodeVideCertaine($ligne))
+            return $refus('PERIODE_EQUIPE_INEXPLOITABLE');
         $admissible = $ligne['permission'] !== null && $ligne['permission'] >= 0 && $ligne['permission'] < 31;
         $historique = $historique || $admissible;
         if (publicationIntersectionEquipeLigue($ligne, $saison)) {
@@ -46,8 +50,16 @@ function publicationDecisionEquipeLigue(array $lignes, array $saison): array
         if ($periode['fin'] < publicationDateAbonnement($saison['fin'])) return $refus('SAISON_HORS_CONVENTION_2050');
         $effet = 'creation';
     }
+    // Réutilisation pure : la période écrite est identique à une ligne existante,
+    // aucune donnée n'est modifiée. L'unicité de la couverture de la saison est déjà
+    // garantie plus haut (une seule compatible) ; on n'impose donc que l'absence d'une
+    // autre ligne touchant la SAISON, sans rejeter les chevauchements historiques
+    // préexistants qui ne concernent pas la fenêtre demandée. Extension et création
+    // écrivent une période élargie ou nouvelle : la collision reste vérifiée sur toute
+    // cette période (fenêtre conventionnelle jusqu'en 2050 pour une création).
+    $fenetre = $effet === 'reutilisation' ? $saison : $periode;
     foreach ($lignes as $autre => $ligne) {
-        if ($autre !== $index && publicationIntersectionEquipeLigue($ligne, $periode)) return $refus('COLLISION_PERIODES_EQUIPE');
+        if ($autre !== $index && publicationIntersectionEquipeLigue($ligne, $fenetre)) return $refus('COLLISION_PERIODES_EQUIPE');
     }
     return ['effet' => $effet, 'diagnostic' => null, 'index' => $index, 'periode' => $periode];
 }

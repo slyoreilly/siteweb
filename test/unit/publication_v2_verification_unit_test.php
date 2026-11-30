@@ -26,6 +26,18 @@ ok(!publicationDatesExploitables(['debut' => '2026-10-16', 'fin' => '2026-10-15'
 ok(!publicationDatesExploitables(['debut' => null, 'fin' => '2027-01-01']), 'null refusé');
 ok(!publicationDatesExploitables([]), 'tableau vide refusé');
 
+// ─── publicationPeriodeVideCertaine — intervalle prouvé vide (bornes valides) ─
+// Seule une période inversée dont les DEUX bornes sont de vraies dates et dont le
+// début NORMALISÉ est strictement postérieur à la fin est « vide certaine ».
+ok(publicationPeriodeVideCertaine(['debut' => '2023-11-30', 'fin' => '2023-11-29']), 'inversée bornes valides → vide certaine');
+ok(publicationPeriodeVideCertaine(['debut' => '2023-11-30 00:00:00.000000', 'fin' => '2023-11-29 23:59:59.000000']), 'inversée DATETIME(6) → vide certaine');
+// Non vide : même instant après normalisation (DATETIME vs date seule à minuit) →
+// pourrait toucher une fenêtre, donc refusé (jamais écarté).
+ok(!publicationPeriodeVideCertaine(['debut' => '2026-01-01 00:00:00', 'fin' => '2026-01-01']), 'même instant normalisé → non vide (refusé)');
+ok(!publicationPeriodeVideCertaine(['debut' => '0000-00-00', 'fin' => '2026-06-01']), 'date zéro → non éligible');
+ok(!publicationPeriodeVideCertaine(['debut' => null, 'fin' => '2020-01-01']), 'borne absente → non éligible');
+ok(!publicationPeriodeVideCertaine(['debut' => '2026-10-16', 'fin' => '2027-01-01']), 'période normale avant → non vide');
+
 // ─── publicationIntersection — robustesse aux secondes fractionnelles ─────────
 
 // Chevauchement normal
@@ -172,5 +184,47 @@ $lignesHarExact = lignes([
 ]);
 $r = publicationConstruireVerification($instance, 105, 667, 1969, [7876], $lignesHarExact);
 ok($r['valide'] && $r['anomalies'] === [], 'scénario 10 — HAR exact DATETIME(6) → valide après correction');
+
+// ─── Mandat réutilisation Legacy — vérification historique (lecture == décision) ─
+
+// Scénario 11 — Équipe 1859 : la vérification historique d'une équipe dont le seul
+// abonnement est inversé (antérieur, permission 30) est VALIDE et décide une création
+// conventionnelle, sans anomalie PERIODE_EQUIPE_INEXPLOITABLE.
+$lignes1859 = lignes([
+    ['ligue',   ['ID_Ligue' => 131, 'Nom_Ligue' => 'Ligue 131']],
+    ['saison',  ['id' => 669, 'ligueId' => 131, 'debut' => '2026-11-29 00:00:00', 'fin' => '2027-10-07 08:00:00']],
+    ['equipe',  ['id' => 1859, 'nom' => 'Tornades - BTA']],
+    ['equipeLigue', ['equipeId' => 1859, 'ligueId' => 131, 'permission' => 30, 'debut' => '2023-11-30 00:00:00', 'fin' => '2023-11-29 00:00:00']],
+]);
+$r = publicationConstruireVerification($instance, 131, 669, 1859, [], $lignes1859, true);
+ok($r['valide'] && $r['anomalies'] === [], 'scénario 11 — 1859 période inversée antérieure → valide');
+ok($r['abonnementEquipeLigue']['effet'] === 'creation', 'scénario 11 — 1859 → décision création');
+ok(!in_array('PERIODE_EQUIPE_INEXPLOITABLE', $r['anomalies'], true), 'scénario 11 — 1859 aucune anomalie inexploitable');
+
+// Scénario 12 — Équipe 2350 : une ligne couvre la saison jusqu'en 2050, une autre
+// antérieure chevauche l'ancienne couverture → vérification valide, réutilisation,
+// aucune COLLISION_PERIODES_EQUIPE.
+$lignes2350 = lignes([
+    ['ligue',   ['ID_Ligue' => 131, 'Nom_Ligue' => 'Ligue 131']],
+    ['saison',  ['id' => 669, 'ligueId' => 131, 'debut' => '2026-11-29 00:00:00', 'fin' => '2027-10-07 08:00:00']],
+    ['equipe',  ['id' => 2350, 'nom' => 'Équipe 2350']],
+    ['equipeLigue', ['equipeId' => 2350, 'ligueId' => 131, 'permission' => 10, 'debut' => '2020-01-01 00:00:00', 'fin' => '2050-01-01 00:00:00']],
+    ['equipeLigue', ['equipeId' => 2350, 'ligueId' => 131, 'permission' => 10, 'debut' => '2021-01-01 00:00:00', 'fin' => '2022-01-01 00:00:00']],
+]);
+$r = publicationConstruireVerification($instance, 131, 669, 2350, [], $lignes2350, true);
+ok($r['valide'] && $r['anomalies'] === [], 'scénario 12 — 2350 chevauchement historique antérieur → valide');
+ok($r['abonnementEquipeLigue']['effet'] === 'reutilisation', 'scénario 12 — 2350 → décision réutilisation');
+ok(!in_array('COLLISION_PERIODES_EQUIPE', $r['anomalies'], true), 'scénario 12 — 2350 aucune collision');
+
+// Scénario 13 — Contre-exemple : période équipe-ligue invalide pouvant toucher la
+// saison (date zéro) → anomalie PERIODE_EQUIPE_INEXPLOITABLE conservée, non valide.
+$lignesInexploitable = lignes([
+    ['ligue',   ['ID_Ligue' => 131, 'Nom_Ligue' => 'Ligue 131']],
+    ['saison',  ['id' => 669, 'ligueId' => 131, 'debut' => '2026-11-29 00:00:00', 'fin' => '2027-10-07 08:00:00']],
+    ['equipe',  ['id' => 2350, 'nom' => 'Équipe 2350']],
+    ['equipeLigue', ['equipeId' => 2350, 'ligueId' => 131, 'permission' => 10, 'debut' => '0000-00-00', 'fin' => '2027-01-01']],
+]);
+$r = publicationConstruireVerification($instance, 131, 669, 2350, [], $lignesInexploitable, true);
+ok(in_array('PERIODE_EQUIPE_INEXPLOITABLE', $r['anomalies'], true) && !$r['valide'], 'scénario 13 — date zéro touchant la saison → refus maintenu');
 
 echo "$total vérifications unitaires publicationDatesExploitables/publicationConstruireVerification réussies.\n";
