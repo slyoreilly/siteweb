@@ -9,6 +9,9 @@ if (isset($argv[1])) {
     $cas = json_decode(base64_decode($argv[1]), true, 512, JSON_THROW_ON_ERROR);
     $_GET = $cas['parametres'];
     $socle = file_get_contents(__DIR__ . '/../../api/lib/publication_lecture.php');
+    // eval() résout __DIR__ depuis ce test, pas depuis le fichier source.
+    $socle = str_replace("require_once __DIR__ . '/publication_activation.php';",
+        'require_once ' . var_export(__DIR__ . '/../../api/lib/publication_activation.php', true) . ';', $socle);
     $socle = str_replace(['function publicationConnexion(', 'function publicationLire('],
         ['function publicationConnexionOriginale(', 'function publicationLireOriginale('], $socle);
     eval(substr($socle, 5));

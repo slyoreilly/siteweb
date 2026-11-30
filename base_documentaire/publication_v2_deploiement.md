@@ -117,3 +117,159 @@ FROM TableFichier WHERE ficId IN (16,95);
 ```
 
 La seconde lecture est fondée sur `admin/afficheImage.php`, ne retourne aucun contenu binaire, et doit être suivie d'une vérification visuelle des images par le propriétaire. Les scripts avant/après fournissent les contrôles complets de migration à archiver ; ils ne s'exécutent jamais automatiquement sur une base déployée.
+
+## Correctif T112 du 30 novembre 2026 — abonnements et conflit de date
+
+### 1. Cause technique exacte et limites du diagnostic
+
+Dans `PublicationMoteur::creation()`, `CREATION_DIVERGENTE:debutAbon` provient
+de la comparaison après l'INSERT et sa relecture par `syncCreationPublication`.
+La valeur attendue est `contexteJson.periode.debut`, capturée depuis
+`TableSaison.premierMatch`, puis transmise à `debutAbon`. La valeur observée est
+`abonJoueurEquipe.debutAbon` de la ligne marquée nouvellement insérée.
+Ce diagnostic implique le chemin sans identifiant explicite et sans marqueur
+trouvé avant insertion. Une ligne déjà marquée divergente aurait produit
+`MARQUEUR_DIVERGENT:debutAbon`; un abonnement préexistant couvrant la saison
+utilise le chemin avec identifiant explicite.
+
+L'ancienne comparaison était textuelle. Une saison SQL DATE donne par exemple
+`2026-01-01`, tandis que l'abonnement DATETIME restitue
+`2026-01-01 00:00:00`. La stricte égalité échoue après que l'effet MyISAM a
+réellement eu lieu, avant son enregistrement dans `sync_publication_cles` et
+avant confirmation de la sous-opération. Cette cause est reproduite sur la
+fixture avec une saison DATE. Les valeurs exactes de la publication
+`76875624-106b-4535-b0ee-8c0c4bce42c2` ne sont pas connues localement : confirmer
+le format par les SELECT fournis; si les valeurs diffèrent temporellement,
+examiner notamment les triggers. Le diagnostic utilisateur seul ne prouve pas
+la différence de format.
+
+Le plan Backend v2 ne fournit pas les dates des abonnements : elles viennent
+du contexte durable Legacy. La construction du plan observée dans
+`backend/src/SyncStats.Application/PublicationControleeLegacy.cs` n'explique
+donc pas directement cet écart. Relais à `agent-backend` : conserver exactement
+la commande, ses clés d'identité et son empreinte; ne pas générer une nouvelle
+publication pour contourner le conflit. Les retraits et la réconciliation
+nécessiteront une coordination du protocole avec cet owner.
+
+### 2. Invariant et compatibilité métier
+
+Une publication T112 ne réécrit pas le passé des abonnements d'un joueur présent.
+Pour une seule ligne compatible qui recoupe la période demandée, conserver la
+permission, prendre le début le plus ancien et la fin la plus tardive. Une
+couverture déjà suffisante ne déclenche aucun UPDATE. Plusieurs lignes qui
+recoupent la demande restent un conflit : aucune sélection arbitraire ni fusion.
+Une période disjointe n'est jamais étendue à travers un intervalle vide. Une
+nouvelle ligne séparée reste possible lorsque la création est permise et sans
+collision de marqueur; un marqueur durable désignant une autre ligne reste
+bloquant. Toutes les périodes du périmètre sont validées, même disjointes.
+
+Un abonnement expiré ou futur suit cette même règle selon son intersection
+avec la saison : aucune dépendance à « maintenant ». Les bornes sont inclusives,
+conformément aux lectures Legacy `<=`/`>=` et BETWEEN. Une DATE seule représente
+minuit, y compris pour la fin : le correctif n'ajoute pas automatiquement
+23:59:59 et n'allonge pas silencieusement le dernier jour. Les colonnes DATETIME
+expriment une heure civile sans fuseau; aucune conversion UTC ni utilisation du
+fuseau PHP n'est introduite. Pour un futur retrait, définir explicitement la
+date d'effet, sa précision et le fuseau métier (à confirmer : America/Toronto),
+plutôt que d'utiliser implicitement NOW() sur le serveur.
+
+### 3. Portée et autres équipes
+
+`abonJoueurEquipe` porte le couple joueur/équipe, sans ligue ni saison : une
+extension peut donc aussi élargir ses droits dans une autre ligue à laquelle
+**la même équipe** appartient. `abonEquipeLigue` porte équipe/ligue : son
+extension peut élargir la couverture effective des autres joueurs de cette
+équipe. Ce sont des conséquences du modèle existant, pas des droits isolés par
+T112. Aucun abonnement joueur/autre équipe ni aucune ligne `abonJoueurLigue`
+n'est modifié. Les attributs `NumeroJoueur`/`position` restent globaux comme
+avant; leur publication peut être visible depuis d'autres équipes.
+
+Le protocole v2 n'a ni attestation de T112 officiel complet ni commande de
+retrait ni date d'effet. Il ne ferme donc aucune inscription absente, même si
+l'appelant considère son document complet. Un T112 partiel reste sans effet
+sur les absents. Pour autoriser un retrait officiel, faire évoluer le contrat
+avec complétude/provenance, périmètre, liste explicite des inscriptions et date
+d'effet; vérifier les usages de la même équipe dans d'autres ligues. Fermer
+seulement la fin future concernée en conservant le début et les périodes
+effectuées; une période future non commencée demande une politique explicite
+d'annulation, sans intervalle invalide. Ne jamais fermer les droits globaux ou
+de ligue encore utilisés. Ce retrait n'est pas implémenté par ce correctif :
+déduire cette autorisation de la seule absence serait dangereux.
+
+### 4. Correction minimale appliquée localement
+
+`publication_abonnements.php` distingue l'équivalence de représentation SQL et
+le calcul de couverture monotone. Seuls `debutAbon` et `finAbon` bénéficient de
+l'équivalence DATE/minuit (et fractions entièrement nulles). Les identités,
+destinations, permissions invalides, marqueurs et empreintes restent contrôlés.
+Les paramètres originaux servant au registre restent inchangés; la ligne
+réutilisée conserve sa permission. Les extensions se font sous LOCK TABLES,
+avec relecture de la preuve d'une étape confirmée avant toute mutation. Une
+preuve confirmée modifiée reste bloquante, même si une nouvelle période paraît
+compatible. Aucun DDL de production supplémentaire n'est nécessaire au correctif.
+
+### 5. Réconciliation et reprise de l'opération en conflit
+
+La reprise automatique du conflit existant est **impossible** : `executer()` et
+`consulter()` retournent 409 dès `etat='conflit'`; `confirmer()` refuse également
+une sous-opération en conflit. Le correctif ne retire aucun de ces contrôles.
+Une simple relance ne recrée pas l'identité 16085 et ne reprend pas le travail.
+Ne pas remettre manuellement les états à `preparee`, ne pas supprimer les
+marqueurs/journaux, ne pas changer le plan ou son empreinte et ne pas changer
+de clé pour obtenir un succès artificiel.
+
+La plus petite évolution sûre à développer dans un mandat distinct est une
+réconciliation opérateur typée, limitée au diagnostic de représentation de
+date prouvé, sous les mêmes verrous. Elle devra : vérifier les octets/empreintes
+du plan, le contexte saison, la destination, chaque preuve appliquée, le
+marqueur d'identité 16085 et la ligne d'abonnement marquée exacte; vérifier son
+couple joueur/équipe, sa permission et ses deux dates équivalentes; enregistrer
+une décision append-only avec auteur, justification, états/diagnostic initiaux,
+preuves et empreinte du correctif. Ensuite seulement, reconstruire le registre
+manquant et confirmer l'effet déjà présent sans INSERT, puis continuer les
+étapes préparées. Le diagnostic historique doit être conservé, avec un statut
+de réconciliation distinct du diagnostic initial. Les étapes appliquées doivent
+être vérifiées sans réexécuter leurs mutations. Tout écart réel d'identité,
+de destination ou de dates doit refuser cette procédure. Une extension métier
+ne constitue pas une preuve d'équivalence de la création initiale.
+
+Le schéma actuel n'a pas ce journal de décisions et le moteur n'a pas ce point
+d'entrée. Aucun mécanisme de déblocage générique n'a été ajouté. Les reprises
+de simples interruptions **sans état conflit**, y compris après INSERT
+d'identité ou UPDATE d'extension, restent idempotentes et sont testées.
+
+### 6. Tests
+
+La suite `test/unit/publication_v2_mariadb_test.py` exerce les tables MyISAM,
+journaux InnoDB, verrous et routes HTTP dans des conteneurs jetables sans port
+publié. Les nouveaux cas couvrent : débuts/fins plus larges conservés, extension,
+couverture inchangée, répétition sans doublon, permissions conservées,
+passé/futur sans horloge, intersection inclusive, périodes disjointes, extension
+équipe-ligue, interruption après extension, DATE vers DATETIME à la création
+et après interruption, identité déjà créée réutilisée et conflit historique
+toujours bloquant. Les régressions existantes vérifient les autres affiliations,
+les joueurs non sélectionnés, les ambiguïtés et les altérations réelles.
+Le cas « retrait officiel complet » reste un scénario de contrat à réaliser
+après l'évolution ci-dessus; le comportement actuel vérifié préserve les absents.
+
+Le lanceur de recherche sans base corrige aussi son chemin de dépendance :
+eval() résolvait `__DIR__` depuis le test et échouait à charger
+`publication_activation.php`, indépendamment du correctif métier.
+
+Résultat local : suite complète réussie sur MariaDB 10.6.28, avec **297
+vérifications SQL/HTTP**, puis **55 vérifications destinataire, 13 vérifications
+de lecture et 31 scénarios de recherche** sans connexion SQL. `git diff --check`
+ne signale aucune erreur. Cette exécution ne constitue pas une validation sur
+Percona 5.7.44-48 ni une observation de production.
+
+### 7. Vérifications du propriétaire en production
+
+Exécuter exclusivement les lectures de
+`test/sql/publication_t112_diagnostic_select.sql`. Confirmer la clé d'idempotence
+si l'UUID communiqué est un identifiant Backend différent. Comparer le contexte
+durable à la valeur de la ligne portant le marqueur attendu; ne pas substituer
+la saison actuelle au contexte historique. Confirmer l'empreinte recalculée,
+les preuves appliquées, l'identité 16085, les autres affiliations et l'absence
+d'ambiguïté. Aucun résultat de production n'a été obtenu dans ce mandat.
+Valider ensuite le correctif sur une restauration isolée de Percona 5.7.44-48
+avant tout mandat de déploiement ou de réconciliation.

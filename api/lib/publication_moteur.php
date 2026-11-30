@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/publication_commande.php';
 require_once __DIR__ . '/publication_verification.php';
 require_once __DIR__ . '/publication_activation.php';
+require_once __DIR__ . '/publication_abonnements.php';
 
 final class PublicationConflit extends RuntimeException {}
 
@@ -148,7 +149,7 @@ class PublicationMoteur
         if ($registre && $registre[0]['empreinteParametres'] !== $hash) throw new PublicationConflit('CLE_TECHNIQUE_DIVERGENTE');
         $preuve = $this->lignes("SELECT * FROM $table WHERE syncCreationPublication=UNHEX(?)", [$marqueur]);
         if ($preuve) foreach ($colonnes as $champ => $valeur) {
-            if ($preuve[0][$champ] !== $valeur && (string)$preuve[0][$champ] !== (string)$valeur)
+            if (!publicationValeurCreationEgale($champ, $preuve[0][$champ], $valeur))
                 throw new PublicationConflit('MARQUEUR_DIVERGENT:' . $champ);
         }
         if ($explicite !== null) {
@@ -167,7 +168,7 @@ class PublicationMoteur
                 $preuve = $this->lignes("SELECT * FROM $table WHERE syncCreationPublication=UNHEX(?)", [$marqueur]);
             }
             if (count($preuve) !== 1) throw new PublicationConflit('PREUVE_ABSENTE');
-            foreach ($colonnes as $champ => $valeur) if ($preuve[0][$champ] !== $valeur && (string)$preuve[0][$champ] !== (string)$valeur)
+            foreach ($colonnes as $champ => $valeur) if (!publicationValeurCreationEgale($champ, $preuve[0][$champ], $valeur))
                 throw new PublicationConflit('CREATION_DIVERGENTE:' . $champ);
             $id = (int)$preuve[0][$pk];
         }
@@ -179,7 +180,7 @@ class PublicationMoteur
         return $id;
     }
 
-    private function abonnement(string $type, int $equipe, ?int $joueur, array $d, array $periode, bool $creation): int
+    private function abonnement(string $type, int $equipe, ?int $joueur, array $d, array $periode, bool $creation, string $operation, string $etape): int
     {
         $table = $joueur === null ? 'abonEquipeLigue' : 'abonJoueurEquipe';
         $pk = $joueur === null ? 'abonEqLig' : 'abonJouEq'; // Clés primaires confirmées par le propriétaire SQL.
@@ -191,15 +192,34 @@ class PublicationMoteur
             $p = ['debut' => $r['debutAbon'], 'fin' => $r['finAbon']];
             if (!publicationDatesExploitables($p)) throw new PublicationConflit('PERIODE_AMBIGUE');
             if (publicationIntersection($p, $periode)) {
-                if ($r['permission'] === null || (int)$r['permission'] < 0 || (int)$r['permission'] >= 31
-                    || $p['debut'] > $periode['debut'] || $p['fin'] < $periode['fin']) throw new PublicationConflit('ABONNEMENT_INCOMPATIBLE');
+                if ($r['permission'] === null || (int)$r['permission'] < 0 || (int)$r['permission'] >= 31)
+                    throw new PublicationConflit('ABONNEMENT_INCOMPATIBLE');
                 $compatibles[] = $r;
             }
         }
         if (count($compatibles) > 1 || (!$compatibles && !$creation)) throw new PublicationConflit('ABONNEMENT_ABSENT_OU_MULTIPLE');
         $cle = ($joueur === null ? '' : $joueur . ':') . $equipe . ':' . $d['LigueId'] . ':' . $d['SaisonId'];
         $colonnes += ['permission' => $this->permissions[$type], 'debutAbon' => $periode['debut'], 'finAbon' => $periode['fin']];
-        return $this->creation($type, $cle, $colonnes, $table, $pk, $colonnes, $compatibles ? (int)$compatibles[0][$pk] : null);
+        // Les paramètres durables restent ceux de la demande initiale. Les valeurs
+        // d'une ligne compatible (dont sa permission) ne sont pas celles d'une création.
+        $parametres = $colonnes;
+        $couverture = null;
+        if ($compatibles) {
+            $r = $compatibles[0];
+            $avant = ['permission'=>$r['permission'], 'debutAbon'=>$r['debutAbon'], 'finAbon'=>$r['finAbon']];
+            $preuve = $this->lignes('SELECT preuveJson FROM sync_publication_sous_operations WHERE operationId=? AND cleSousOperation=?', [$operation, $etape])[0]['preuveJson'];
+            // Contrôler la preuve AVANT toute extension d'une étape déjà confirmée.
+            if ($preuve !== null && self::json($avant) !== $preuve) throw new PublicationConflit('ABONNEMENT_MODIFIE');
+            $couverture = publicationCouvertureAbonnement(['debut'=>$r['debutAbon'], 'fin'=>$r['finAbon']], $periode);
+            $colonnes = array_replace($colonnes, $avant);
+        }
+        $id = $this->creation($type, $cle, $parametres, $table, $pk, $colonnes, $compatibles ? (int)$compatibles[0][$pk] : null);
+        if ($couverture !== null && ($couverture['debut'] !== $r['debutAbon'] || $couverture['fin'] !== $r['finAbon'])) {
+            // Sous LOCK TABLES ; jamais de réduction, ni de fusion de lignes.
+            $this->sql("UPDATE $table SET debutAbon=?,finAbon=? WHERE $pk=?", [$couverture['debut'], $couverture['fin'], $id]);
+            $this->pause('update:' . $type);
+        }
+        return $id;
     }
 
     public function executer(string $corps): array
@@ -254,7 +274,7 @@ class PublicationMoteur
                     'ficId' => 16, 'equipeActive' => 1], $d['EquipeId']);
             $this->confirmer($operation, $courante, $equipe);
             $courante = 'equipe-ligue';
-            $ab = $this->abonnement('equipe-ligue', $equipe, null, $d, $contexte['periode'], $d['CreerEquipe']);
+            $ab = $this->abonnement('equipe-ligue', $equipe, null, $d, $contexte['periode'], $d['CreerEquipe'], $operation, $courante);
             $this->confirmer($operation, $courante, $equipe, $ab, $this->preuveAbonnement('abonEquipeLigue','abonEqLig',$ab));
             $joueurs = []; $ids = [];
             foreach ($p['Joueurs'] as $j) {
@@ -267,7 +287,7 @@ class PublicationMoteur
                 if (in_array($id, $ids, true)) throw new PublicationConflit('IDENTITES_CONFONDUES'); $ids[] = $id;
                 $this->confirmer($operation, $courante, $id);
                 $courante = 'joueur-equipe:' . $j['JoueurId'];
-                $ab = $this->abonnement('joueur-equipe', $equipe, $id, $d, $contexte['periode'], true);
+                $ab = $this->abonnement('joueur-equipe', $equipe, $id, $d, $contexte['periode'], true, $operation, $courante);
                 $this->confirmer($operation, $courante, $id, $ab, $this->preuveAbonnement('abonJoueurEquipe','abonJouEq',$ab));
                 $courante = 'attributs:' . $j['JoueurId'];
                 $this->pause('avant-attributs');
