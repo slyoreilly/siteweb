@@ -1,9 +1,33 @@
+import json
 import re
 import sqlite3
+import subprocess
 import unittest
+from functools import lru_cache
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
+
+
+@lru_cache(maxsize=None)
+def convertir_fuseau(instant, origine, destination):
+    # SQLite ne fournit pas CONVERT_TZ : Intl fournit les règles du fuseau nommé,
+    # même sur Windows sans paquet Python tzdata. Aucun accès réseau.
+    if origine != '+00:00':
+        return None
+    script = '''
+        try {
+            const morceaux = new Intl.DateTimeFormat('fr-CA', {
+                timeZone: process.argv[2], year: 'numeric', month: '2-digit',
+                day: '2-digit', hour: '2-digit', minute: '2-digit',
+                second: '2-digit', hourCycle: 'h23'
+            }).formatToParts(new Date(process.argv[1].replace(' ', 'T') + 'Z'));
+            const p = Object.fromEntries(morceaux.map(p => [p.type, p.value]));
+            console.log(JSON.stringify(`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`));
+        } catch { console.log('null'); }
+    '''
+    return json.loads(subprocess.check_output(
+        ['node', '-e', script, instant, destination], text=True))
 
 
 class MatchActifSurfaceTest(unittest.TestCase):
@@ -12,10 +36,14 @@ class MatchActifSurfaceTest(unittest.TestCase):
         self.requetes = dict(re.findall(r'const (\w+) = "([^"]+)";', source))
         self.visites = []
         self.lots = 0
+        self.instant_utc = '2026-11-26 17:00:00'
+        self.lectures_horloge = 0
         self.bd = sqlite3.connect(':memory:')
         self.addCleanup(self.bd.close)
         # Horloge SQL figée, indépendante du fuseau du poste.
         self.bd.create_function('current_timestamp', 0, lambda: '2026-11-26 12:00:00')
+        self.bd.create_function('UTC_TIMESTAMP', 0, self.lire_horloge)
+        self.bd.create_function('CONVERT_TZ', 3, convertir_fuseau)
         self.bd.executescript('''
             CREATE TABLE TableArena (arenaId INTEGER PRIMARY KEY);
             CREATE TABLE TableMatch (
@@ -27,6 +55,10 @@ class MatchActifSurfaceTest(unittest.TestCase):
             );
             INSERT INTO TableArena VALUES (1), (2);
         ''')
+
+    def lire_horloge(self):
+        self.lectures_horloge += 1
+        return self.instant_utc
 
     def ajouter_match(self, identifiant, date='2026-11-26 11:00:00', statut='10', surface=1):
         self.bd.execute('INSERT INTO TableMatch VALUES (?, ?, ?, ?, ?)',
@@ -67,6 +99,45 @@ class MatchActifSurfaceTest(unittest.TestCase):
     def test_un_seul_match_ouvert(self):
         self.ajouter_match(101)
         self.assertEqual(self.consulter(), [(1, 101, None)])
+
+    def test_cas_24116_serveur_mst_et_match_montreal(self):
+        self.instant_utc = '2026-12-03 01:17:18'
+        self.bd.create_function('current_timestamp', 0, lambda: '2026-12-02 18:17:18')
+        self.ajouter_match(24116, '2026-12-02 19:50:00')
+        self.evenement(24116)
+        self.ajouter_match(24117, '2026-12-02 20:17:19')
+        self.evenement(24117)
+        self.assertEqual(self.bd.execute(
+            'SELECT match_id FROM TableMatch WHERE date <= CURRENT_TIMESTAMP').fetchall(), [])
+        self.assertEqual(self.consulter(), [(1, 24116, 1700000001000)])
+        self.assertEqual(self.lectures_horloge, 1)
+
+    def test_heure_normale_avancee_et_transitions(self):
+        cas = [
+            ('2026-01-15 17:00:00', '2026-01-15 12:00:00'),
+            ('2026-07-15 16:00:00', '2026-07-15 12:00:00'),
+            ('2026-03-08 06:59:59', '2026-03-08 01:59:59'),
+            ('2026-03-08 07:00:00', '2026-03-08 03:00:00'),
+            ('2026-11-01 05:59:59', '2026-11-01 01:59:59'),
+            ('2026-11-01 06:00:00', '2026-11-01 01:00:00'),
+        ]
+        for utc, local in cas:
+            with self.subTest(utc=utc):
+                self.instant_utc = utc
+                self.bd.execute('DELETE FROM TableMatch')
+                self.bd.execute('DELETE FROM TableEvenement0')
+                self.assertEqual(self.bd.execute(
+                    self.requetes['REQUETE_SURFACE_MATCH_ACTIF'], (1,)).fetchone(), (local,))
+                self.ajouter_match(101, local)
+                self.ajouter_match(102, local)
+                # Une date clairement future doit rester exclue, même démarrée.
+                self.bd.execute('UPDATE TableMatch SET date = datetime(?, \'+1 second\') WHERE match_id = 102', (local,))
+                self.evenement(102)
+                self.assertEqual(self.consulter(), [(1, 101, None)])
+
+    def test_fuseau_invalide_renvoie_null(self):
+        self.assertIsNone(self.bd.execute(
+            "SELECT CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'Fuseau/Invalide')").fetchone()[0])
 
     def test_plusieurs_ouverts_priorite_date_pas_chrono_ni_identifiant(self):
         self.ajouter_match(102, '2026-11-25 11:00:00')
@@ -158,6 +229,7 @@ class MatchActifSurfaceTest(unittest.TestCase):
         self.assertEqual(self.consulter(), [(1, 1, None)])
         self.assertEqual(self.visites, list(range(65, 0, -1)))
         self.assertEqual(self.lots, 4)
+        self.assertEqual(self.lectures_horloge, 1)
 
     def test_aucun_admissible_apres_plusieurs_lots_exacts(self):
         for identifiant in range(1, 41):

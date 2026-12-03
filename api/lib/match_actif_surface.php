@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-// Même horloge SQL pour tous les lots, sans conversion de fuseau.
+// TableMatch.date : DATETIME en heure locale du Québec, sans fuseau stocké.
+// Une même borne pour tous les lots; le fuseau nommé suit les changements d'heure.
 const REQUETE_SURFACE_MATCH_ACTIF = "
-    SELECT CURRENT_TIMESTAMP FROM TableArena WHERE arenaId = ?";
+    SELECT CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/Toronto')
+      FROM TableArena WHERE arenaId = ?";
 
 // LIMIT 20 borne seulement un lot, jamais le nombre total de candidats.
 const REQUETE_CANDIDATS_MATCH_ACTIF = "
@@ -91,6 +93,9 @@ function consulterMatchActifSurface(mysqli $conn, int $arenaId): array
         }
     } finally {
         $surface->close();
+    }
+    if ($maintenant === null) {
+        throw new RuntimeException('Conversion temporelle America/Toronto indisponible');
     }
     if (function_exists('tracerMatchActif')) tracerMatchActif('apres_lecture_surface');
 

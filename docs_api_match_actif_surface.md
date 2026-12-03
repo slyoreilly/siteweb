@@ -75,7 +75,8 @@ après leur synchronisation avec le Legacy.
 ## Sélection du match actif
 
 Sur la surface demandée, sélectionner le match ouvert dont `TableMatch.date`
-est passée ou égale à `CURRENT_TIMESTAMP`, avec la date la plus récente.
+est passée ou égale à l'heure locale du Québec obtenue par
+`CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/Toronto')`, avec la date la plus récente.
 À date identique, le plus grand `TableMatch.match_id` gagne. Les matchs futurs
 et ceux sans date sont exclus. La présence de plusieurs matchs ouverts est
 normale et ne produit plus de HTTP 409.
@@ -89,26 +90,45 @@ Le tri utilise `TableMatch.date`, jamais `debutMs`. Le contrat de `debutMs`
 
 ### Format et fuseau horaire
 
-Les écritures du dépôt traitent `TableMatch.date` comme une date SQL, pas
-comme des millisecondes Unix :
+La vérification en production communiquée le 2 décembre 2026 confirme que
+`TableMatch.date` est de type `DATETIME NOT NULL`. Pour le périmètre actuellement
+exploité, la convention retenue est l'heure locale du Québec (`America/Toronto`).
+Un `DATETIME` ne stocke aucun fuseau. Cette convention est cohérente avec
+`api/getMatchsAVenir.php`, qui interprète explicitement ces dates en Toronto,
+et avec le match 24116 sur la surface 1 : date prévue `2026-12-02 19:50:00`,
+heure de Montréal `20:17:18`, contre `18:17:18` dans la session MySQL
+`SYSTEM` du serveur en MST. La comparaison à l'horloge de session excluait
+incorrectement ce match déjà commencé.
+
+Les producteurs de dates restent inchangés :
 
 - `api/lib/upsert_match_rules.php` convertit l'entrée en millisecondes en
   `Y-m-d H:i:s` avec `date()`, donc avec le fuseau PHP du serveur.
 - `stats2/setMatchAVenir.php` écrit directement `dateDeb` et place sa session
   SQL en `+00:00`; il ne convertit pas lui-même la chaîne reçue.
-- Le `php.ini` versionné indique `Europe/Berlin`. Cela ne prouve pas le
-  fuseau du processus PHP de production. Aucun DDL de `TableMatch` dans ce
-  dépôt ne permet de certifier le type de sa colonne `date` en production.
+- Le `php.ini` versionné indique `Europe/Berlin`; cela ne prouve pas le
+  fuseau effectif de PHP en production. La synchronisation demeure donc un
+  point de vigilance; ce correctif ne normalise aucune donnée historique.
 
-La sélection compare directement `date` à une borne `CURRENT_TIMESTAMP` lue
-une seule fois dans le fuseau de la session SQL Legacy. Elle ne transforme pas
-la colonne et conserve ainsi
-la possibilité d'utiliser son index. Pour un `TIMESTAMP`, MySQL applique son
-fuseau de session à la lecture et à la comparaison. Pour un `DATETIME`, la
-valeur ne contient aucun fuseau : ses heures doivent correspondre à celles
-de la session SQL. Il faut confirmer cette convention sur les données réelles.
-Imposer UTC ou America/Toronto sans cette vérification pourrait déplacer les
-heures historiques. Cette correction ne change aucun producteur de dates.
+La sélection compare directement `date` à une borne SQL lue une seule fois :
+`CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/Toronto')`. Tous les lots
+réutilisent cette borne. La colonne reste intacte pour conserver l'utilisation
+possible de son index. Le fuseau nommé gère l'heure normale et l'heure avancée,
+sans décalage fixe ni changement de configuration PHP ou MySQL.
+
+La disponibilité de cette conversion a été confirmée en production par
+l'utilisateur. Si elle retourne `NULL` (par exemple si les tables de fuseaux
+MySQL sont indisponibles ou le fuseau invalide), la consultation lève une
+exception avant de lire les candidats et retourne le contrat existant
+`500 / {"etat":"erreur_consultation"}`. Aucun repli sur l'heure du serveur
+n'est effectué. Une surface inexistante conserve son 404.
+
+Aucune convention distincte par ligue ou surface n'a été trouvée dans les
+chemins de code examinés. Le périmètre retenu utilise Toronto; l'ajout d'un
+périmètre ayant une autre convention exigera de la définir explicitement.
+Lors du retour à l'heure normale, un `DATETIME` seul ne distingue pas les deux
+occurrences d'une même heure civile; ce correctif conserve la comparaison
+civile et le tri existants.
 
 ## Sélection séquentielle et performance
 
@@ -121,7 +141,7 @@ HTTP qu'obtiendra la nouvelle version.
 
 L'API réutilise la connexion `$conn` et procède ainsi :
 
-1. Vérifier la surface et lire `CURRENT_TIMESTAMP` une seule fois pour conserver
+1. Vérifier la surface et lire l'heure UTC convertie en `America/Toronto` une seule fois pour conserver
    la même borne temporelle pendant tout le parcours. Une surface inexistante
    conserve sa réponse 404.
 2. Lire un lot de 20 candidats, avec `date <=` cette borne et sans les statuts
@@ -252,6 +272,7 @@ déploiement n'a été effectué pour l'ajouter.
 ```sh
 python test/unit/match_actif_surface_sql_test.py
 php test/unit/match_actif_surface_test.php
+php test/unit/match_actif_surface_horloge_test.php
 php -l api/lib/match_actif_surface.php
 php -l api/getMatchActifParSurface.php
 ```
@@ -262,6 +283,23 @@ métier, les critères historiques, `debutMs`, le cas 24054/24053, l'arrêt des
 lectures d'événements au gagnant, plus de trois lots, les égalités entre lots,
 un changement de date au curseur et l'épuisement après des lots complets.
 Ils ne mesurent ni MySQL ni le temps HTTP de production.
+
+Les cas temporels supplémentaires couvrent le match 24116 avec une horloge
+de session MST, les heures normale et avancée, les deux transitions saisonnières,
+les dates admissibles et futures, un fuseau invalide et une seule lecture de
+l'horloge malgré plusieurs lots. SQLite utilise un substitut de `CONVERT_TZ`
+fondé sur les règles de fuseaux de Node.js (`Intl`); Python et Node.js sont requis.
+Le test PHP d'horloge exerce la vraie consultation avec des doubles de connexion :
+conversion `NULL` vers le JSON 500 existant, fermeture de la requête, absence
+de lecture des candidats en erreur, 404 conservé et même borne sur deux lots.
+
+Validation locale du 2 décembre 2026 : les 19 tests Python, les deux scripts
+de tests PHP et les vérifications de syntaxe ont réussi (PHP 8.3 en conteneur
+local sans réseau). Une vérification complémentaire sur MariaDB 10.6 isolée
+a confirmé le cas MST/24116, l'exclusion du futur, les conversions hiver/été,
+les deux transitions et le retour `NULL` pour un fuseau invalide ou des tables
+de fuseaux indisponibles. Le conteneur temporaire a été supprimé. Aucun accès
+aux systèmes déployés n'a été effectué.
 
 Le test PHP vérifie le contrat des réponses et exerce directement la fonction
 de sélection : arrêt immédiat (y compris un générateur qui échoue s'il est
