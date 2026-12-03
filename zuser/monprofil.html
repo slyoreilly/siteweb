@@ -2314,7 +2314,22 @@ $('#modalModifierSaison .modal-footer').append(
 
 		}
 
-		function tableauEquipes(saison) {
+		function tableauEquipes(saison, abonnements) {
+            if (abonnements === undefined) {
+                $('#modalTableauEquipes').modal("show");
+                $('#modalTableauEquipes .modal-body').text("Chargement des abonnements…");
+                $.ajax({
+                    url: '/scriptsphp/getAbonnementsEquipesSaison.php',
+                    type: 'POST', dataType: 'json',
+                    data: { ligueId: window.lJSON.Ligue.ligueId,
+                        saisonId: window.lJSON.Ligue.saisons[saison].saisonId }
+                }).done(function(donnees) {
+                    tableauEquipes(saison, donnees);
+                }).fail(function() {
+                    $('#modalTableauEquipes .modal-body').text("Lecture des abonnements impossible. Fermez puis rouvrez cette fenêtre pour réessayer.");
+                });
+                return;
+            }
 			function comparerEquipes(equipeA, equipeB) {
 				var ordreNom = equipeA.nom.localeCompare(equipeB.nom, 'fr', { sensitivity: 'accent' });
 				return ordreNom || Number(equipeA.equipeId) - Number(equipeB.equipeId);
@@ -2322,19 +2337,30 @@ $('#modalModifierSaison .modal-footer').append(
 
 			// Trier uniquement les copies destinées à l'affichage de cette fenêtre.
 			var equipesTriees = window.lJSON.equipes.slice().sort(comparerEquipes);
-			var equipesAbonneesTriees = (window.lJSON.Ligue.saisons[saison].equipes || []).map(function(equipeId) {
-				var nomEquipe = window.tl_horaire_nonDef;
-				for (var indice = 0; indice < window.lJSON.equipes.length; indice++) {
-					if (window.lJSON.equipes[indice].equipeId == equipeId) {
-						nomEquipe = window.lJSON.equipes[indice].nom;
-					}
-				}
-				return { equipeId: equipeId, nom: nomEquipe };
-			}).sort(comparerEquipes);
+            var equipesAbonneesTriees = abonnements.map(function(abonnement) {
+                return { equipeId: abonnement.equipeId,
+                    nom: abonnement.nom || window.tl_horaire_nonDef,
+                    finAbon: abonnement.finAbon, expire: Number(abonnement.expire) === 1 };
+            }).sort(comparerEquipes);
+            var equipesValides = {};
+            var equipesExistantes = {};
+            abonnements.forEach(function(abonnement) {
+                equipesExistantes[abonnement.equipeId] = true;
+                if (Number(abonnement.valide) === 1) equipesValides[abonnement.equipeId] = true;
+            });
+            // Ajouter aussi les équipes dont le nom n'était pas dans le cache de ligue.
+            abonnements.forEach(function(abonnement) {
+                if (!equipesTriees.some(function(equipe) { return equipe.equipeId == abonnement.equipeId; })) {
+                    equipesTriees.push({equipeId: abonnement.equipeId,
+                        nom: abonnement.nom || window.tl_horaire_nonDef});
+                }
+            });
+            equipesTriees.sort(comparerEquipes);
+
 		    
 		                                         $('#modalTableauEquipes').modal("show");
                 $('#modalTableauEquipes .modal-body').empty();
-                $('#modalTableauEquipes .modal-title').text("Ajouter une équipe");
+                $('#modalTableauEquipes .modal-title').text("Gérer les abonnements des équipes");
                 $('#modalTableauEquipes .modal-footer').empty();
                  $('#modalTableauEquipes .modal-body').append($('<div></div>').attr("id","divListe"));
 
@@ -2343,7 +2369,7 @@ $('#modalModifierSaison .modal-footer').append(
 			var lesCols = new Array();
 			lesCols[0] = "#ID";
 			lesCols[1] = window.tl_statseq_nomEq;
-			lesCols[2] = " ";
+			lesCols[2] = "Fin de l’abonnement";
 
 			tabPrec = document.getElementById('tabGestionLigue');
 			tabAct = document.createElement('TABLE');
@@ -2357,7 +2383,7 @@ $('#modalModifierSaison .modal-footer').append(
 			leTitre.appendChild(tdTitre);
 
 			rangeeTitre = document.createElement('TR');
-			nbCells = 2;
+			nbCells = 3;
 
 			doc.appendChild(tabAct);
 
@@ -2370,7 +2396,7 @@ $('#modalModifierSaison .modal-footer').append(
 			tabAct.appendChild(leTitre);
 			tabAct.appendChild(rangeeTitre);
 			
-			if(window.lJSON.Ligue.saisons[saison].equipes!=undefined)
+			if(equipesAbonneesTriees.length > 0)
 			{
 
 			for ( J = 0; J < equipesAbonneesTriees.length; J = J + 1) {
@@ -2384,9 +2410,7 @@ $('#modalModifierSaison .modal-footer').append(
 					var lesCols = new Array();
 					lesCols[0] = equipesAbonneesTriees[J].equipeId;
 					lesCols[1] = nom;
-					lesCols[2] = null;
-					//lesCols[3] =(vPerm < 19) ?  parseHTML(strImg) : null;
-					lesCols[3] = null;
+					lesCols[2] = equipesAbonneesTriees[J].finAbon.substring(0, 10);
 
 				} catch(err) {
 				}
@@ -2409,7 +2433,8 @@ $('#modalModifierSaison .modal-footer').append(
 							cellule.appendChild(lien);
 						} else {
 							ptexte = document.createElement('P');
-							ptexte.innerHTML = lesCols[K];
+							ptexte.textContent = lesCols[K];
+                            if (K === 2 && equipesAbonneesTriees[J].expire) ptexte.style.color = 'red';
 							//					texte = document.createTextNode(lesCols[K]);
 							cellule.appendChild(ptexte);
 						}
@@ -2429,8 +2454,14 @@ $('#modalModifierSaison .modal-footer').append(
 			selEquipes = document.createElement('SELECT');
 			strIn = "";
 			for ( a = 0; a < equipesTriees.length; a++) {
+				if (equipesValides[equipesTriees[a].equipeId]) continue;
 				opt = document.createElement('OPTION');
-				opt.innerHTML = equipesTriees[a].nom;
+				opt.textContent = equipesTriees[a].nom;
+                // L'écriture Legacy insère toujours : ne pas dupliquer une période existante.
+                if (equipesExistantes[equipesTriees[a].equipeId]) {
+                    opt.disabled = true;
+                    opt.textContent += " — abonnement existant, renouvellement indisponible";
+                }
 				opt.value = equipesTriees[a].equipeId;
 				selEquipes.appendChild(opt);
 				strIn += "indice: " + a + ", valeur: " + opt.value + "\n ";
@@ -2441,12 +2472,17 @@ $('#modalModifierSaison .modal-footer').append(
 			btnAjEq = document.createElement('input');
 			btnAjEq.type = "button";
 			btnAjEq.value = window.tl_bouton_Abonner;
+            var premierChoix = Array.prototype.findIndex.call(selEquipes.options, function(option) { return !option.disabled; });
+            selEquipes.selectedIndex = premierChoix;
+            btnAjEq.disabled = premierChoix < 0;
 
 			//	var poste = "<?=$_POST['id']; ?>";
 			var moncode = 1;
 
 			//				btnAjEq.onclick = postwith("/admin/abonequipeligue.php", abon);
 			btnAjEq.onclick = function() {
+                if (selEquipes.selectedIndex < 0 || selEquipes.options[selEquipes.selectedIndex].disabled) return;
+                btnAjEq.disabled = btnRetEq.disabled = true;
 				//		return function(){
 				var requete_ajax = new XMLHttpRequest();
 				abon = {
@@ -2467,21 +2503,17 @@ $('#modalModifierSaison .modal-footer').append(
 				//		alert(params);
 				requete_ajax.open('POST', url, true);
 				requete_ajax.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-				requete_ajax.setRequestHeader("Content-length", params.length);
-				requete_ajax.setRequestHeader("Connection", "close");
 
-				requete_ajax.onreadystatechange = function() {//Call a function when the state changes.
-					if (requete_ajax.readyState == 4 && requete_ajax.status == 200) {
-						//		alert(requete_ajax.responseText);
-						//			window.location.reload();
-
-						detruitDialogue();
-						var string2 = getInfoLigue(window.ligueId);
-						videNoeud('corpsSujet_0');
-						//remplirTableauLigue(string2);
-						//							alert('hep');
-					}
-				};
+				requete_ajax.onreadystatechange = function() {
+                    if (requete_ajax.readyState !== 4) return;
+                    if (requete_ajax.status === 200 && requete_ajax.responseText.trim() === '1') {
+                        getInfoLigue(window.ligueId);
+                        tableauEquipes(saison);
+                    } else {
+                        alert("L’opération n’a pas pu être confirmée. Les abonnements seront relus.");
+                        tableauEquipes(saison);
+                    }
+                };
 				requete_ajax.send(params);
 			};
 			//}
@@ -2489,6 +2521,13 @@ $('#modalModifierSaison .modal-footer').append(
 			divAjoutEq.appendChild(btnAjEq);
 
 			doc.appendChild(divAjoutEq);
+            if (equipesTriees.some(function(equipe) {
+                return equipesExistantes[equipe.equipeId] && !equipesValides[equipe.equipeId];
+            })) {
+                var explicationRenouvellement = document.createElement('P');
+                explicationRenouvellement.textContent = "Les équipes ayant déjà un abonnement pour cette saison restent visibles, mais leur réabonnement est indisponible : l’opération actuelle créerait une nouvelle ligne sans contrôle des doublons.";
+                doc.appendChild(explicationRenouvellement);
+            }
 
 
             ///////////////////////
@@ -2499,6 +2538,7 @@ $('#modalModifierSaison .modal-footer').append(
             selRetEquipes = document.createElement('SELECT');
             strIn = "";
             for ( a = 0; a < equipesTriees.length; a++) {
+                if (!equipesValides[equipesTriees[a].equipeId]) continue;
                 opt = document.createElement('OPTION');
                 opt.innerHTML = equipesTriees[a].nom;
                 opt.value = equipesTriees[a].equipeId;
@@ -2511,12 +2551,15 @@ $('#modalModifierSaison .modal-footer').append(
             btnRetEq = document.createElement('input');
             btnRetEq.type = "button";
             btnRetEq.value = window.tl_bouton_Desabonner;
+            btnRetEq.disabled = selRetEquipes.options.length === 0;
 
             //  var poste = "<?=$_POST['id']; ?>";
             var moncode = 2;
 
             //              btnAjEq.onclick = postwith("/admin/abonequipeligue.php", abon);
             btnRetEq.onclick = function() {
+                if (selRetEquipes.selectedIndex < 0) return;
+                btnAjEq.disabled = btnRetEq.disabled = true;
                 //      return function(){
                 var requete_ajax = new XMLHttpRequest();
                 abon = {
@@ -2537,19 +2580,15 @@ $('#modalModifierSaison .modal-footer').append(
                 //      alert(params);
                 requete_ajax.open('POST', url, true);
                 requete_ajax.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-                requete_ajax.setRequestHeader("Content-length", params.length);
-                requete_ajax.setRequestHeader("Connection", "close");
 
-                requete_ajax.onreadystatechange = function() {//Call a function when the state changes.
-                    if (requete_ajax.readyState == 4 && requete_ajax.status == 200) {
-                        //      alert(requete_ajax.responseText);
-                        //          window.location.reload();
-
-                        detruitDialogue();
-                        var string2 = getInfoLigue(window.ligueId);
-                        videNoeud('corpsSujet_0');
-                        //remplirTableauLigue(string2);
-                        //                          alert('hep');
+                requete_ajax.onreadystatechange = function() {
+                    if (requete_ajax.readyState !== 4) return;
+                    if (requete_ajax.status === 200 && requete_ajax.responseText.trim() === '1') {
+                        getInfoLigue(window.ligueId);
+                        tableauEquipes(saison);
+                    } else {
+                        alert("L’opération n’a pas pu être confirmée. Les abonnements seront relus.");
+                        tableauEquipes(saison);
                     }
                 };
                 requete_ajax.send(params);
