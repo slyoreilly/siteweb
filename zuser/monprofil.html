@@ -2315,6 +2315,22 @@ $('#modalModifierSaison .modal-footer').append(
 		}
 
 		function tableauEquipes(saison) {
+			function comparerEquipes(equipeA, equipeB) {
+				var ordreNom = equipeA.nom.localeCompare(equipeB.nom, 'fr', { sensitivity: 'accent' });
+				return ordreNom || Number(equipeA.equipeId) - Number(equipeB.equipeId);
+			}
+
+			// Trier uniquement les copies destinées à l'affichage de cette fenêtre.
+			var equipesTriees = window.lJSON.equipes.slice().sort(comparerEquipes);
+			var equipesAbonneesTriees = (window.lJSON.Ligue.saisons[saison].equipes || []).map(function(equipeId) {
+				var nomEquipe = window.tl_horaire_nonDef;
+				for (var indice = 0; indice < window.lJSON.equipes.length; indice++) {
+					if (window.lJSON.equipes[indice].equipeId == equipeId) {
+						nomEquipe = window.lJSON.equipes[indice].nom;
+					}
+				}
+				return { equipeId: equipeId, nom: nomEquipe };
+			}).sort(comparerEquipes);
 		    
 		                                         $('#modalTableauEquipes').modal("show");
                 $('#modalTableauEquipes .modal-body').empty();
@@ -2357,23 +2373,16 @@ $('#modalModifierSaison .modal-footer').append(
 			if(window.lJSON.Ligue.saisons[saison].equipes!=undefined)
 			{
 
-			for ( J = 0; J < window.lJSON.Ligue.saisons[saison].equipes.length; J = J + 1) {
+			for ( J = 0; J < equipesAbonneesTriees.length; J = J + 1) {
 				//try{
 				rangee = document.createElement('TR');
 				tabAct.appendChild(rangee);
-				nom = window.tl_horaire_nonDef;
-
-				for ( K = 0; K < window.lJSON.equipes.length; K = K + 1) {
-					if (window.lJSON.equipes[K].equipeId == window.lJSON.Ligue.saisons[saison].equipes[J]) {
-						nom = window.lJSON.equipes[K].nom;
-					}
-
-				}
+				nom = equipesAbonneesTriees[J].nom;
 
 				try {
 
 					var lesCols = new Array();
-					lesCols[0] = window.lJSON.Ligue.saisons[saison].equipes[J];
+					lesCols[0] = equipesAbonneesTriees[J].equipeId;
 					lesCols[1] = nom;
 					lesCols[2] = null;
 					//lesCols[3] =(vPerm < 19) ?  parseHTML(strImg) : null;
@@ -2419,10 +2428,10 @@ $('#modalModifierSaison .modal-footer').append(
 			divAjoutEq.innerHTML = window.tl_ges_abonEq + ": ";
 			selEquipes = document.createElement('SELECT');
 			strIn = "";
-			for ( a = 0; a < window.lJSON.equipes.length; a++) {
+			for ( a = 0; a < equipesTriees.length; a++) {
 				opt = document.createElement('OPTION');
-				opt.innerHTML = window.lJSON.equipes[a].nom;
-				opt.value = window.lJSON.equipes[a].equipeId;
+				opt.innerHTML = equipesTriees[a].nom;
+				opt.value = equipesTriees[a].equipeId;
 				selEquipes.appendChild(opt);
 				strIn += "indice: " + a + ", valeur: " + opt.value + "\n ";
 			}
@@ -2489,10 +2498,10 @@ $('#modalModifierSaison .modal-footer').append(
             divRetireEq.innerHTML = window.tl_ges_desabonEq + ": ";
             selRetEquipes = document.createElement('SELECT');
             strIn = "";
-            for ( a = 0; a < window.lJSON.equipes.length; a++) {
+            for ( a = 0; a < equipesTriees.length; a++) {
                 opt = document.createElement('OPTION');
-                opt.innerHTML = window.lJSON.equipes[a].nom;
-                opt.value = window.lJSON.equipes[a].equipeId;
+                opt.innerHTML = equipesTriees[a].nom;
+                opt.value = equipesTriees[a].equipeId;
                 selRetEquipes.appendChild(opt);
                 strIn += "indice: " + a + ", valeur: " + opt.value + "\n ";
             }
