@@ -1,0 +1,253 @@
+{
+    "recherche": {
+        "etat": "ok",
+        "version": "recherche-matchs-legacy-v1",
+        "criteres": {
+            "date": "2026-12-02",
+            "limit": 1
+        },
+        "fuseauHoraire": "America/Toronto",
+        "matchs": [
+            {
+                "match_id": 24116,
+                "matchId": "ancienne-cle",
+                "matchIdRef": "ref-distincte",
+                "eq_dom": 71,
+                "eq_vis": 83,
+                "date": "2026-12-02 19:50:00",
+                "dateFin": null,
+                "ligueRef": 19,
+                "arenaId": 6,
+                "score_dom": 5,
+                "score_vis": 2,
+                "statut": "final",
+                "nomEquipeLocale": "Équipe 100%_locale",
+                "nomEquipeVisiteuse": "Visiteurs",
+                "nomLigue": "Compétition A",
+                "nomArena": "Aréna A",
+                "nomGlace": "Glace B"
+            }
+        ],
+        "suite": true,
+        "prochainApresMatchId": 24116
+    },
+    "lecture": {
+        "etat": "ok",
+        "version": "lecture-sportive-legacy-v1",
+        "fuseauHoraire": "America/Toronto",
+        "resume": {
+            "match_id": 24116,
+            "matchId": "ancienne-cle",
+            "matchIdRef": "ref-distincte",
+            "eq_dom": 71,
+            "eq_vis": 83,
+            "date": "2026-12-02 19:50:00",
+            "dateFin": null,
+            "ligueRef": 19,
+            "arenaId": 6,
+            "score_dom": 5,
+            "score_vis": 2,
+            "statut": "final",
+            "nomEquipeLocale": "Équipe 100%_locale",
+            "nomEquipeVisiteuse": "Visiteurs",
+            "nomLigue": "Compétition A",
+            "nomArena": "Aréna A",
+            "nomGlace": "Glace B"
+        },
+        "matchNatif": {
+            "match_id": 24116,
+            "matchId": "ancienne-cle",
+            "matchIdRef": "ref-distincte",
+            "eq_dom": 71,
+            "eq_vis": 83,
+            "date": "2026-12-02 19:50:00",
+            "dateFin": null,
+            "ligueRef": 19,
+            "arenaId": 6,
+            "score_dom": 5,
+            "score_vis": 2,
+            "statut": "final",
+            "alignementDom": "[101,404]",
+            "alignementVis": "[102]",
+            "gardienDom": 101,
+            "gardienVis": null,
+            "nomEquipeLocale": "Équipe 100%_locale",
+            "nomEquipeVisiteuse": "Visiteurs",
+            "nomLigue": "Compétition A",
+            "nomArena": "Aréna A",
+            "nomGlace": "Glace B"
+        },
+        "evenements": [
+            {
+                "event_id": 3,
+                "match_event_id": "ref-distincte",
+                "code": 3,
+                "souscode": 5,
+                "chrono": "1796260000000",
+                "joueur_event_ref": 101,
+                "equipe_event_id": 71,
+                "noSequence": 0
+            },
+            {
+                "event_id": 1,
+                "match_event_id": "ref-distincte",
+                "code": 0,
+                "souscode": 49,
+                "chrono": "1796260000001",
+                "joueur_event_ref": 404,
+                "equipe_event_id": 71,
+                "noSequence": 1
+            },
+            {
+                "event_id": 2,
+                "match_event_id": "ref-distincte",
+                "code": 1,
+                "souscode": 0,
+                "chrono": "1796260000001",
+                "joueur_event_ref": 102,
+                "equipe_event_id": 71,
+                "noSequence": 1
+            },
+            {
+                "event_id": 4,
+                "match_event_id": "ref-distincte",
+                "code": 4,
+                "souscode": 9,
+                "chrono": "1796260000002",
+                "joueur_event_ref": 404,
+                "equipe_event_id": 71,
+                "noSequence": 2
+            },
+            {
+                "event_id": 5,
+                "match_event_id": "ref-distincte",
+                "code": 11,
+                "souscode": 101,
+                "chrono": "1796260000003",
+                "joueur_event_ref": 0,
+                "equipe_event_id": 0,
+                "noSequence": 3
+            },
+            {
+                "event_id": 6,
+                "match_event_id": "ref-distincte",
+                "code": 99,
+                "souscode": 987,
+                "chrono": "1796260000004",
+                "joueur_event_ref": null,
+                "equipe_event_id": null,
+                "noSequence": 4
+            }
+        ],
+        "joueurs": [
+            {
+                "joueur_id": 101,
+                "NomJoueur": "Gardien",
+                "NumeroJoueur": "01",
+                "position": "G"
+            },
+            {
+                "joueur_id": 102,
+                "NomJoueur": "Passeur",
+                "NumeroJoueur": "07",
+                "position": "A"
+            }
+        ],
+        "videosEvenements": [
+            {
+                "videoId": 10,
+                "reference": 1,
+                "type": 0,
+                "nomMatch": "24116",
+                "camId": 44,
+                "nomFichier": "but.mp4",
+                "emplacement": "5.39.81.14",
+                "tagPrincipal": "ne-pas-modifier",
+                "url": "https://syncstats.ca/lookatthis/but.mp4"
+            },
+            {
+                "videoId": 11,
+                "reference": 1,
+                "type": 0,
+                "nomMatch": "ref-distincte",
+                "camId": 45,
+                "nomFichier": null,
+                "emplacement": null,
+                "tagPrincipal": "intact",
+                "url": null
+            }
+        ],
+        "buts": [
+            {
+                "event_id": 1,
+                "match_event_id": "ref-distincte",
+                "code": 0,
+                "souscode": 49,
+                "chrono": "1796260000001",
+                "joueur_event_ref": 404,
+                "equipe_event_id": 71,
+                "noSequence": 1
+            }
+        ],
+        "assistances": [
+            {
+                "event_id": 2,
+                "match_event_id": "ref-distincte",
+                "code": 1,
+                "souscode": 0,
+                "chrono": "1796260000001",
+                "joueur_event_ref": 102,
+                "equipe_event_id": 71,
+                "noSequence": 1
+            }
+        ],
+        "presences": [
+            {
+                "event_id": 3,
+                "match_event_id": "ref-distincte",
+                "code": 3,
+                "souscode": 5,
+                "chrono": "1796260000000",
+                "joueur_event_ref": 101,
+                "equipe_event_id": 71,
+                "noSequence": 0
+            }
+        ],
+        "penalites": [
+            {
+                "event_id": 4,
+                "match_event_id": "ref-distincte",
+                "code": 4,
+                "souscode": 9,
+                "chrono": "1796260000002",
+                "joueur_event_ref": 404,
+                "equipe_event_id": 71,
+                "noSequence": 2
+            }
+        ],
+        "periodes": [
+            {
+                "event_id": 5,
+                "match_event_id": "ref-distincte",
+                "code": 11,
+                "souscode": 101,
+                "chrono": "1796260000003",
+                "joueur_event_ref": 0,
+                "equipe_event_id": 0,
+                "noSequence": 3
+            }
+        ],
+        "gardiens": [
+            {
+                "event_id": 3,
+                "match_event_id": "ref-distincte",
+                "code": 3,
+                "souscode": 5,
+                "chrono": "1796260000000",
+                "joueur_event_ref": 101,
+                "equipe_event_id": 71,
+                "noSequence": 0
+            }
+        ]
+    }
+}
