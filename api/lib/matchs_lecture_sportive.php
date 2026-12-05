@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/publication_lecture.php';
 require_once __DIR__ . '/evenements_avec_videos.php';
+require_once __DIR__ . '/publication_sportive.php';
 
 // Jointures facultatives : un match incomplet reste consultable.
 const MATCHS_SPORTIFS_SELECT = 'SELECT M.*, D.nom_equipe AS nomEquipeLocale,
@@ -152,5 +153,25 @@ function consulterMatchSportif(mysqli $conn, int $id): ?array
             'SELECT joueur_id, NomJoueur, NumeroJoueur, position FROM TableJoueur WHERE joueur_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY joueur_id',
             str_repeat('s', count($ids)), $ids));
     }
-    return matchSportifFormer($match, $evenements, $joueurs, $videos);
+    $lecture = matchSportifFormer($match, $evenements, $joueurs, $videos);
+    if (PenalitesOfficielles::disponibles($conn)) {
+        $faits = publicationLire($conn, 'SELECT * FROM sync_penalites_officielles WHERE matchLegacyId=? AND match_event_id=? ORDER BY penalite_id',
+            'is', [$id, $ref]);
+        foreach ($faits as &$fait) {
+            $fait['natureHorodatage'] = 'sans_capture';
+            $fait['typeIdentifiant'] = 'penalite_officielle';
+            $fait['source'] = json_decode($fait['sourceJson'], true, 64, JSON_THROW_ON_ERROR);
+        }
+        unset($fait);
+        // Groupe distinct : aucun consommateur ne doit interpréter un faux chrono.
+        $lecture['penalitesOfficielles'] = $faits;
+        $ids = matchSportifIdsJoueurs([], $faits);
+        foreach (array_chunk($ids, 500) as $lot) {
+            $lecture['joueurs'] = array_merge($lecture['joueurs'], publicationLire($conn,
+                'SELECT joueur_id, NomJoueur, NumeroJoueur, position FROM TableJoueur WHERE joueur_id IN (' . implode(',', array_fill(0, count($lot), '?')) . ') ORDER BY joueur_id',
+                str_repeat('s', count($lot)), $lot));
+        }
+        $lecture['joueurs'] = array_values(array_column($lecture['joueurs'], null, 'joueur_id'));
+    }
+    return $lecture;
 }

@@ -1,4 +1,4 @@
--- Proposition additive, à installer séparément après revue. Aucune donnée sportive réécrite.
+-- Migration applicative v1. Aucune donnée sportive réécrite.
 CREATE TABLE sync_publication_sportive (
   matchId INT NOT NULL,
   cle VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

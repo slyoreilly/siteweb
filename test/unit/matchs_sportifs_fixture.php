@@ -51,6 +51,11 @@ INSERT INTO Video VALUES
  (14,1,0,'autre-match',44,'autre.mp4','5.39.81.14','intact');
 SQL
         );
+        // Métadonnées absentes de la fixture v1 : aucune table officielle installée.
+        $this->bd->sqliteCreateFunction('DATABASE', static fn() => 'fixture', 0);
+        $this->bd->exec("ATTACH DATABASE ':memory:' AS information_schema");
+        $this->bd->exec('CREATE TABLE information_schema.TABLES (TABLE_SCHEMA TEXT, TABLE_NAME TEXT, ENGINE TEXT)');
+        $this->bd->exec('CREATE TABLE information_schema.COLUMNS (TABLE_SCHEMA TEXT, TABLE_NAME TEXT, COLUMN_NAME TEXT)');
     }
     public function set_charset($jeu) { if ($jeu !== 'utf8mb4') throw new RuntimeException('Encodage'); }
     public function query($sql)

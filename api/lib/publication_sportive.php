@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/penalites_officielles.php';
 
 /** Writer destinataire : valeurs natives revues par Backend, jamais un rapprocheur. */
 final class PublicationSportive
@@ -54,11 +55,14 @@ final class PublicationSportive
     /** Une seule instruction métier par opération ; journal validé AVANT son effet. */
     public function publier(array $demande): array
     {
-        if (($demande['version'] ?? null) !== 'publication-sportive-v1'
+        $version = $demande['version'] ?? null;
+        if (!in_array($version, ['publication-sportive-v1', 'publication-sportive-v2'], true)
             || !is_int($demande['matchLegacyId'] ?? null) || $demande['matchLegacyId'] <= 0
             || !is_string($demande['matchIdRef'] ?? null)
             || !is_array($demande['operations'] ?? null) || !array_is_list($demande['operations'])
             || count($demande['operations']) > 300) throw new InvalidArgumentException('DEMANDE_INVALIDE');
+        self::exiger($version !== 'publication-sportive-v2' || PenalitesOfficielles::disponibles($this->bd),
+            'MIGRATION_PUBLICATION_SPORTIVE_V2_REQUISE');
         $operations = [];
         foreach ($demande['operations'] as $o) {
             if (!is_array($o) || !is_string($o['cle'] ?? null) || !preg_match('/^[a-zA-Z0-9:_-]{1,128}$/D', $o['cle'])
@@ -77,12 +81,14 @@ final class PublicationSportive
         self::exiger($moteurJournal === 'InnoDB', 'JOURNAL_INNODB_REQUIS');
         $this->bd->query("SET SESSION sql_mode='STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
         $this->bd->query('LOCK TABLES TableMatch WRITE, TableEvenement0 WRITE, TableJoueur READ,
-            EventType READ, EventTypeDetail READ, sync_publication_sportive WRITE');
+            EventType READ, EventTypeDetail READ, sync_publication_sportive WRITE'
+            . ($version === 'publication-sportive-v2'
+                ? ', sync_penalites_officielles WRITE, Ligue READ' : ''));
         try {
             $match = $this->sql('SELECT * FROM TableMatch WHERE match_id=?', [$demande['matchLegacyId']])[0] ?? null;
             self::exiger($match !== null && (string)$match['matchIdRef'] === $demande['matchIdRef'], 'CIBLE_MATCH_MODIFIEE');
             $resultats = []; $visites = [];
-            $executer = function (string $cle) use (&$executer, &$resultats, &$visites, $operations, $selection, $match): array {
+            $executer = function (string $cle) use (&$executer, &$resultats, &$visites, $operations, $selection, $match, $version): array {
                 if (isset($resultats[$cle])) return $resultats[$cle];
                 $o = $operations[$cle];
                 $r = ['cle' => $cle, 'etat' => 'intervention', 'motif' => null];
@@ -93,6 +99,8 @@ final class PublicationSportive
                 $visites[$cle] = true;
                 try {
                     self::exiger(!array_key_exists('decision', $o) || in_array($o['decision'], ['appliquer', 'exclure'], true), 'DECISION_INVALIDE');
+                    self::exiger(($o['action'] ?? '') !== 'ajouter_penalite_officielle' || $version === 'publication-sportive-v2',
+                        'CONVENTION_PENALITE_NON_CAPTUREE_REQUISE');
                     $terminee = $this->sql("SELECT cle FROM sync_publication_sportive WHERE matchId=? AND cle=? AND etat='appliquee'", [$match['match_id'], $cle]);
                     if ($terminee) return $resultats[$cle] = array_replace($r, $this->appliquer($match, $o, $resultats));
                     $deps = array_key_exists('dependances', $o) ? $o['dependances'] : [];
@@ -104,6 +112,15 @@ final class PublicationSportive
                     $r = array_replace($r, $this->appliquer($match, $o, $resultats));
                 } catch (DomainException $e) {
                     $r['motif'] = $e->getMessage();
+                    // Un refus avant préparation peut être régénéré par Backend ;
+                    // une réponse absente ou un plan réservé reste immuable.
+                    $r['contenuReserve'] = (bool)$this->sql('SELECT cle FROM sync_publication_sportive WHERE matchId=? AND cle=?', [$match['match_id'], $cle]);
+                    if ($r['motif'] === 'CONVENTION_PENALITE_NON_CAPTUREE_REQUISE'
+                        || str_starts_with($r['motif'], 'CODE_OFFICIEL_NON_PRIS_EN_CHARGE:')
+                        || str_starts_with($r['motif'], 'CORRESPONDANCE_OFFICIELLE_')
+                        || in_array($r['motif'], ['SPORT_PENALITE_OFFICIELLE_NON_PRIS_EN_CHARGE', 'CATALOGUE_HQ_NON_PRIS_EN_CHARGE'], true)) {
+                        $r += ['categorie' => 'limite_integration', 'responsable' => 'agent-siteweb'];
+                    }
                 } catch (Throwable $e) {
                     error_log('[publication-sportive] ' . $e->getMessage());
                     $r['etat'] = 'echouee'; $r['motif'] = 'ECHEC_TECHNIQUE_REPRENDRE_MEME_CLE';
@@ -112,7 +129,7 @@ final class PublicationSportive
                 return $resultats[$cle] = $r;
             };
             foreach (array_keys($operations) as $cle) $executer($cle);
-            return ['version' => 'publication-sportive-v1', 'matchLegacyId' => (int)$match['match_id'],
+            return ['version' => $version, 'matchLegacyId' => (int)$match['match_id'],
                 'operations' => array_map(static fn($cle) => $resultats[$cle], array_keys($operations))];
         } finally {
             $this->bd->query('UNLOCK TABLES');
@@ -128,7 +145,8 @@ final class PublicationSportive
         $journal = $this->sql('SELECT * FROM sync_publication_sportive WHERE matchId=? AND cle=?', [$match['match_id'], $cle])[0] ?? null;
         if ($journal) {
             self::exiger(hash_equals($journal['empreinte'], $empreinte), 'CLE_REUTILISEE_AVEC_AUTRE_CONTENU');
-            if ($journal['etat'] === 'appliquee') return ['etat' => 'appliquee', 'rejouee' => true, 'cibleId' => (int)$journal['cibleId']];
+            if ($journal['etat'] === 'appliquee') return ['etat' => 'appliquee', 'rejouee' => true, 'cibleId' => (int)$journal['cibleId']]
+                + ($journal['tableCible'] === 'sync_penalites_officielles' ? ['typeCible' => 'penalite_officielle'] : []);
             $plan = json_decode($journal['planJson'], true, 64, JSON_THROW_ON_ERROR);
         } else {
             self::exiger(($o['confirmee'] ?? false) === true, 'PROPOSITION_A_CONFIRMER');
@@ -157,7 +175,8 @@ final class PublicationSportive
             self::exiger(self::identique($projection($lire()), $plan['apres']), 'VERIFICATION_EFFET_ECHOUEE');
         }
         $this->sql("UPDATE sync_publication_sportive SET etat='appliquee' WHERE matchId=? AND cle=?", [$match['match_id'], $cle]);
-        return ['etat' => 'appliquee', 'rejouee' => false, 'cibleId' => $plan['id']];
+        return ['etat' => 'appliquee', 'rejouee' => false, 'cibleId' => $plan['id']]
+            + ($plan['table'] === 'sync_penalites_officielles' ? ['typeCible' => 'penalite_officielle'] : []);
     }
 
     private function preparer(array $m, array $o, array $resultats): array
@@ -170,7 +189,9 @@ final class PublicationSportive
                 && count($this->sql('SELECT match_id FROM TableMatch WHERE matchIdRef=?', [$m['matchIdRef']])) === 1, 'REFERENCE_MATCH_ABSENTE_OU_AMBIGUE');
         }
         $table = 'TableEvenement0'; $pk = 'event_id'; $avant = null;
-        if ($action === 'modifier_match') {
+        if ($action === 'ajouter_penalite_officielle') {
+            return $this->preparerPenaliteOfficielle($m, $o, $v);
+        } elseif ($action === 'modifier_match') {
             $table = 'TableMatch'; $pk = 'match_id'; $id = (int)$m[$pk];
             $avant = $this->sql('SELECT * FROM TableMatch WHERE match_id=?', [$id])[0];
             self::exiger(!array_diff(array_keys($v), ['score_dom', 'score_vis', 'alignementDom', 'alignementVis', 'gardienDom', 'gardienVis']), 'CHAMP_MATCH_NON_AUTORISE');
@@ -262,5 +283,47 @@ final class PublicationSportive
         }
         return ['table' => $table, 'pk' => $pk, 'id' => $id, 'avant' => $avant,
             'valeurs' => $v, 'apres' => $avant === null ? $v : array_replace($avant, $v)];
+    }
+
+    private function preparerPenaliteOfficielle(array $m, array $o, array $v): array
+    {
+        $champs = ['joueur_event_ref', 'equipe_event_id', 'categorieOfficielle', 'codeOfficiel', 'periodeOfficielle', 'tempsOfficiel'];
+        self::exiger(count($v) === count($champs) && !array_diff($champs, array_keys($v)), 'FAITS_OFFICIELS_INCOMPLETS');
+        $this->joueur($v['joueur_event_ref']);
+        self::exiger(is_int($v['equipe_event_id']) && in_array((string)$v['equipe_event_id'],
+            [(string)$m['eq_dom'], (string)$m['eq_vis']], true), 'EQUIPE_HORS_MATCH');
+        foreach (['categorieOfficielle', 'codeOfficiel', 'periodeOfficielle'] as $champ) {
+            self::exiger(is_string($v[$champ]) && preg_match('/^[A-Z0-9_:-]{1,32}$/D', $v[$champ]) === 1,
+                'FAIT_OFFICIEL_INVALIDE:' . $champ);
+        }
+        self::exiger(is_string($v['tempsOfficiel']) && preg_match('/^[0-9]{2}:[0-5][0-9]$/D', $v['tempsOfficiel']) === 1,
+            'TEMPS_OFFICIEL_INVALIDE');
+        $source = $o['source'] ?? null;
+        self::exiger(is_array($source) && count($source) === 4
+            && ($source['type'] ?? null) === 'feuille_acroform_confirmee'
+            && is_string($source['matchBackendId'] ?? null)
+            && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $source['matchBackendId']) === 1
+            && is_string($source['empreinteOfficielle'] ?? null)
+            && preg_match('/^[0-9a-f]{64}$/iD', $source['empreinteOfficielle']) === 1
+            && is_string($source['ligne'] ?? null) && preg_match('/^[1-9][0-9]{0,8}$/D', $source['ligne']) === 1,
+            'PROVENANCE_OFFICIELLE_INVALIDE');
+        // Sport et édition sont résolus côté destinataire à partir du match.
+        PenalitesOfficielles::contexte($this->bd, $m);
+        $motif = PenalitesOfficielles::MOTIFS[$v['codeOfficiel']] ?? null;
+        self::exiger($motif !== null && $v['categorieOfficielle'] === 'MINEURE',
+            'CODE_OFFICIEL_NON_PRIS_EN_CHARGE:' . $v['codeOfficiel'] . ':' . $v['categorieOfficielle']);
+        self::exiger(in_array($motif['souscode'], PenalitesOfficielles::souscodesNatifs($this->bd), true),
+            'CORRESPONDANCE_OFFICIELLE_NON_ATTESTEE:' . $v['codeOfficiel']);
+        // Même protocole de réservation/reprise que v1, dans un espace d'IDs distinct
+        // et explicite. Aucun faux EventComId de capture ni chrono synthétique.
+        $prochain = $this->sql("SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sync_penalites_officielles'")[0]['AUTO_INCREMENT'] ?? null;
+        self::exiger($prochain !== null && (int)$prochain > 0, 'COMPTEUR_CANONIQUE_INDISPONIBLE');
+        $id = max((int)$prochain, 1 + max((int)$this->sql('SELECT COALESCE(MAX(penalite_id),0) AS n FROM sync_penalites_officielles')[0]['n'],
+            (int)$this->sql("SELECT COALESCE(MAX(cibleId),0) AS n FROM sync_publication_sportive WHERE tableCible='sync_penalites_officielles'")[0]['n']));
+        $v += ['penalite_id' => $id, 'matchLegacyId' => $m['match_id'], 'match_event_id' => $m['matchIdRef'],
+            'noSequence' => 0, 'souscode' => $motif['souscode'], 'sport' => 'HOCKEY_GLACE', 'catalogue' => PenalitesOfficielles::CATALOGUE,
+            'sourceJson' => self::json($source), 'publicationSportiveCle' => hash('sha256', $m['match_id'] . ':' . $o['cle'])];
+        return ['table' => 'sync_penalites_officielles', 'pk' => 'penalite_id', 'id' => $id,
+            'avant' => null, 'valeurs' => $v, 'apres' => $v];
     }
 }

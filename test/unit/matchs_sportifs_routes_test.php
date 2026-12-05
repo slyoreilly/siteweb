@@ -6,7 +6,7 @@ $temp = sys_get_temp_dir() . '/sport-legacy-' . bin2hex(random_bytes(8));
 mkdir($temp . '/api/lib', 0700, true);
 mkdir($temp . '/scriptsphp', 0700, true);
 foreach (['api/rechercherMatchs.php', 'api/getMatchSportif.php', 'api/lib/matchs_lecture_sportive.php',
-    'api/lib/publication_lecture.php', 'api/lib/publication_activation.php',
+    'api/lib/publication_lecture.php', 'api/lib/publication_activation.php', 'api/lib/publication_sportive.php', 'api/lib/penalites_officielles.php',
     'api/lib/evenements_avec_videos.php', 'scriptsphp/chargeSecrets.php'] as $fichier) {
     copy($racine . '/' . $fichier, $temp . '/' . $fichier);
 }

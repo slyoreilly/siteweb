@@ -6,7 +6,7 @@ $temp = sys_get_temp_dir() . '/publication-sportive-' . bin2hex(random_bytes(8))
 mkdir($temp . '/api/sync', 0700, true);
 mkdir($temp . '/api/lib', 0700, true);
 mkdir($temp . '/scriptsphp', 0700, true);
-foreach (['api/sync/publication-sportive.php', 'api/lib/publication_sportive.php',
+foreach (['api/sync/publication-sportive.php', 'api/lib/publication_sportive.php', 'api/lib/penalites_officielles.php',
     'api/lib/publication_lecture.php', 'api/lib/publication_activation.php'] as $f) {
     copy($racine . '/' . $f, $temp . '/' . $f);
 }
@@ -14,7 +14,7 @@ file_put_contents($temp . '/scriptsphp/chargeSecrets.php', '<?php /* aucun secre
 file_put_contents($temp . '/scriptsphp/defenvvar.php', '<?php $conn=new mysqli("127.0.0.1","root","fixture-sportive","sportif");');
 $serveur = proc_open([PHP_BINARY, '-S', '127.0.0.1:18739', '-t', $temp],
     [0=>['pipe','r'],1=>['file',$temp.'/serveur.log','a'],2=>['file',$temp.'/serveur.log','a']],
-    $canaux, $temp, ['LEGACY_MATCH_ACTIF_TOKEN'=>'fixture']);
+    $canaux, $temp, array_replace(getenv(), ['LEGACY_MATCH_ACTIF_TOKEN'=>'fixture']));
 $total=0;
 function appeler(string $methode, string $corps, int $attendu, ?string $jeton='fixture'): array {
     global $total;

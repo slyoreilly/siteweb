@@ -1,0 +1,698 @@
+{
+  "provenance": "Artifact Backend local du 5 décembre 2026, destinataire initial simulé. Copie des 44 opérations sans modification.",
+  "sha256ArtifactSource": "bd213d5b94b358c9eea225a0b559a30e905bc9a7e6d6c36127632a8c5d79406e",
+  "version": "publication-sportive-v1",
+  "matchLegacyId": 24116,
+  "matchIdRef": "ref-distincte",
+  "operations": [
+    {
+      "action": "modifier_match",
+      "avant": {
+        "match_id": 24116,
+        "matchId": "ancienne-cle",
+        "matchIdRef": "ref-distincte",
+        "eq_dom": 71,
+        "eq_vis": 83,
+        "date": "2026-12-02 19:50:00",
+        "dateFin": null,
+        "ligueRef": 19,
+        "arenaId": 6,
+        "score_dom": 4,
+        "score_vis": 2,
+        "statut": "final",
+        "alignementDom": "[]",
+        "alignementVis": "[]",
+        "gardienDom": null,
+        "gardienVis": null,
+        "nomEquipeLocale": "Équipe 100%_locale",
+        "nomEquipeVisiteuse": "Visiteurs",
+        "nomLigue": "Compétition A",
+        "nomArena": "Aréna A",
+        "nomGlace": "Glace B"
+      },
+      "valeurs": {
+        "alignementDom": "[101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116]"
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:247B2954FA17F225721A82F02E40E553",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_match",
+      "avant": {
+        "match_id": 24116,
+        "matchId": "ancienne-cle",
+        "matchIdRef": "ref-distincte",
+        "eq_dom": 71,
+        "eq_vis": 83,
+        "date": "2026-12-02 19:50:00",
+        "dateFin": null,
+        "ligueRef": 19,
+        "arenaId": 6,
+        "score_dom": 4,
+        "score_vis": 2,
+        "statut": "final",
+        "alignementDom": "[]",
+        "alignementVis": "[]",
+        "gardienDom": null,
+        "gardienVis": null,
+        "nomEquipeLocale": "Équipe 100%_locale",
+        "nomEquipeVisiteuse": "Visiteurs",
+        "nomLigue": "Compétition A",
+        "nomArena": "Aréna A",
+        "nomGlace": "Glace B"
+      },
+      "valeurs": {
+        "gardienDom": 116
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:CB5806A6571ECBDF139BA752021819B4",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_match",
+      "avant": {
+        "match_id": 24116,
+        "matchId": "ancienne-cle",
+        "matchIdRef": "ref-distincte",
+        "eq_dom": 71,
+        "eq_vis": 83,
+        "date": "2026-12-02 19:50:00",
+        "dateFin": null,
+        "ligueRef": 19,
+        "arenaId": 6,
+        "score_dom": 4,
+        "score_vis": 2,
+        "statut": "final",
+        "alignementDom": "[]",
+        "alignementVis": "[]",
+        "gardienDom": null,
+        "gardienVis": null,
+        "nomEquipeLocale": "Équipe 100%_locale",
+        "nomEquipeVisiteuse": "Visiteurs",
+        "nomLigue": "Compétition A",
+        "nomArena": "Aréna A",
+        "nomGlace": "Glace B"
+      },
+      "valeurs": {
+        "alignementVis": "[117,118,119,120,121,122,123,124,125,126,127,128,129]"
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:ED84F11DB703B8F8D8D20F51C0A69CBA",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_match",
+      "avant": {
+        "match_id": 24116,
+        "matchId": "ancienne-cle",
+        "matchIdRef": "ref-distincte",
+        "eq_dom": 71,
+        "eq_vis": 83,
+        "date": "2026-12-02 19:50:00",
+        "dateFin": null,
+        "ligueRef": 19,
+        "arenaId": 6,
+        "score_dom": 4,
+        "score_vis": 2,
+        "statut": "final",
+        "alignementDom": "[]",
+        "alignementVis": "[]",
+        "gardienDom": null,
+        "gardienVis": null,
+        "nomEquipeLocale": "Équipe 100%_locale",
+        "nomEquipeVisiteuse": "Visiteurs",
+        "nomLigue": "Compétition A",
+        "nomArena": "Aréna A",
+        "nomGlace": "Glace B"
+      },
+      "valeurs": {
+        "gardienVis": 129
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:484E3324C092C7C9E094F811264A3432",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 101,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:7F0F5B5E83625553E018C7CDA9045FB0",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 102,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:F0FF6110CE5852A506A7961D06B78C2C",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 103,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:B9C4CDA2DD0F36638A545399F566A4E5",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 104,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:F3855FCFCE208BE877077929C84C6376",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 105,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:87981CFCCED54422CFC8694001E94765",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 106,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:20635C4E9162766A42A10C67958AF237",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 107,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:3A2661100446915B055E6D5DB0A54B39",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 108,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:638323E962240C3EF023851A6CDED22B",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 109,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:D70B5A0DBE57C6C4FF8326D7CA699445",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 110,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:AE384F07969528ED2F081BE4A90F5677",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 111,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:370F9489888B97BE56E54324FA12629D",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 112,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:1F02386F5DEEA4F1CF729CF4247AF99F",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 113,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:4943EEBD46BB5D48E5FD43BD6D9539D8",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 114,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:70E8F26DF7280430D491C215067F1BD2",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 115,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:5AE3ACCC61A40E53D4B38759DEF60146",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 71,
+        "joueur_event_ref": 116,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 5
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:F123636194C3DC556E0F7ED80461FA49",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 117,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:C50AA02969F750C375CA4F241AF99028",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 118,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:6604DBBA942B8AF0C9C7266F928D3DF2",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 119,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:4FC6C5A9D91DCE5FE37A42ACB36A47BF",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 120,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:F4519BE162E2708A577A02C32E577F62",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 121,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:8EF122E84596B1B632BF28B1726DB602",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 122,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:80E084461231AC9193F9684B427DE589",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 123,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:10D571DFB5E3053D5201981F783AB2B1",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 124,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:8EC8341F658D9A6F73E3EF420D040947",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 125,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:4D294F8D863EFD654CDB0C5A85FACFA0",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 126,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:5FEC60FCBE1AB0854BA5D64937D9FE5C",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 127,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:7EF11DB2B7C42779DB0D10A5E10127BA",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 128,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 0
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:FBB11425BEC94116EBE5EF60D4798651",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_evenement",
+      "conventionsNativesConfirmees": true,
+      "valeurs": {
+        "code": 3,
+        "equipe_event_id": 83,
+        "joueur_event_ref": 129,
+        "chrono": 1796259000000,
+        "noSequence": 0,
+        "souscode": 5
+      },
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:40348402E1DFF8B8482B7098EFC57A2B",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 1,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 10,
+        "chrono": "1796260000001",
+        "equipe_event_id": 71,
+        "joueur_event_ref": 104,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 101
+      },
+      "eventId": 1,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:48955332AF98BC6A5384A3A45F8708FB",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_assistance",
+      "valeurs": {
+        "joueur_event_ref": 102
+      },
+      "butId": 1,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:AD03696C0BEE5286CB3F3F9CA5D15696",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 2,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 11,
+        "chrono": "1796260000002",
+        "equipe_event_id": 83,
+        "joueur_event_ref": 120,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 117
+      },
+      "eventId": 2,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:FDE766DCDE8655E77D0CA2E7D07CD825",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_assistance",
+      "valeurs": {
+        "joueur_event_ref": 118
+      },
+      "butId": 2,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:C892630937339B55BDF27049E1F123EC",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 3,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 12,
+        "chrono": "1796260000003",
+        "equipe_event_id": 71,
+        "joueur_event_ref": 104,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 101
+      },
+      "eventId": 3,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:DA11CBC6CCCA6ADC9895BD349D14CA78",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_assistance",
+      "valeurs": {
+        "joueur_event_ref": 102
+      },
+      "butId": 3,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:C6238A76A2C3D1F2F06845EBDBA1004F",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 4,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 13,
+        "chrono": "1796260000004",
+        "equipe_event_id": 71,
+        "joueur_event_ref": 104,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 101
+      },
+      "eventId": 4,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:0ED0EB84BD9C5590A678C6610CB57E9B",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_assistance",
+      "valeurs": {
+        "joueur_event_ref": 102
+      },
+      "butId": 4,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:349573FC87AC5EAE5FB3E3CBF9BB78A9",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 5,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 14,
+        "chrono": "1796260000005",
+        "equipe_event_id": 83,
+        "joueur_event_ref": 120,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 117
+      },
+      "eventId": 5,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:B7FD037D459713E0BF057AF7D457A4EF",
+      "confirmee": true
+    },
+    {
+      "action": "ajouter_assistance",
+      "valeurs": {
+        "joueur_event_ref": 118
+      },
+      "butId": 5,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:F07D37E5D9D24F9B03CF10B8ACE85E19",
+      "confirmee": true
+    },
+    {
+      "action": "modifier_evenement",
+      "avant": {
+        "event_id": 6,
+        "code": 0,
+        "souscode": 49,
+        "noSequence": 15,
+        "chrono": "1796260000006",
+        "equipe_event_id": 71,
+        "joueur_event_ref": 104,
+        "match_event_id": "ref-distincte"
+      },
+      "valeurs": {
+        "joueur_event_ref": 101
+      },
+      "eventId": 6,
+      "cle": "sport:a080a3e24aab43e6b2a459f2281051ea:C129033C4AE6221B1DD812B1B17D1CF7",
+      "confirmee": true
+    }
+  ]
+}

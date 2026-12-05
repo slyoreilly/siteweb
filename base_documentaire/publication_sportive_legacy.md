@@ -1,5 +1,9 @@
 # Publication sportive Legacy — contrat destinataire v1
 
+Complément v2 livré sans paramètre d'activation, validé sur banc SQL réel :
+[pénalités officielles sans capture — extension v2](penalites_officielles_sans_capture.md).
+Les résultats historiques ci-dessous concernent exclusivement v1.
+
 Livraison locale du 5 décembre 2026. Aucun commit, push, changement de branche,
 déploiement ou accès aux systèmes déployés. Seul `site-web` est modifié.
 
@@ -151,7 +155,9 @@ connexion/verrou/journal empêche nécessairement l'écriture de toute la demand
 
 ## Reprise et préservation
 
-Migration additive proposée : `test/sql/publication_sportive_migration.sql`.
+Migration additive : `db/2026-12-05_publication_sportive.sql`.
+Installation répétable par `php outils/migrer_publication_sportive.php` ; voir
+les [migrations du déploiement normal](publication_sportive_migrations.md).
 Elle n'a été appliquée qu'aux bases de test jetables. Le journal doit être InnoDB.
 Tables métier verrouillées WRITE et catalogues READ pendant le lot ; un autre
 writer SQL doit attendre. Chaque opération écrit et valide son plan durable
@@ -181,11 +187,14 @@ créée ou copiée automatiquement.
 ## Limites et arbitrages à soumettre
 
 1. Une heure/période de feuille ne fournit pas un chrono Unix de capture.
-   Pour un nouveau but, une nouvelle pénalité ou présence sans valeurs natives
-   attestées, le writer demande un arbitrage local à l'opération. Backend doit
-   faire confirmer l'équivalence ou demander une convention officielle de
-   représentation des événements sans capture. Le booléen de confirmation ne
-   calcule ni chrono ni séquence ; ne jamais y placer l'heure de publication.
+   Une pénalité officielle absente sans chrono ni correspondance attestée relève
+   de l'intégration technique, jamais d'une demande de saisie administrateur.
+   Voir l'extension v2 proposée ci-dessus ; ne pas envoyer sa commande à v1.
+   La séquence 0 est une convention historique, pas une information métier
+   manquante. Les présences 3/0 et gardiens 3/5 peuvent partager le chrono natif
+   de début de match (`dechargeMatchs_2.php:667–706`). Un nouveau but sans capture
+   reste hors convention attestée. Le booléen de confirmation ne calcule aucun
+   instant ; ne jamais utiliser l'heure de publication comme chrono de capture.
 2. Legacy ne distingue pas première/deuxième assistance dans cette représentation.
    Publier les participants ; conserver le rang officiel côté Backend.
 3. Cette version corrige les présences sportives code 3 et les alignements du

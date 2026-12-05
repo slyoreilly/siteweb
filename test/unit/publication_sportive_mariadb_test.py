@@ -33,7 +33,7 @@ def main():
         print(executer(*client,entree='SELECT VERSION();').stdout,end='',flush=True)
         executer(*client,entree='CREATE DATABASE sportif; USE sportif;'+
                  (racine/'test/sql/publication_sportive_fixture.sql').read_text(encoding='utf-8')+
-                 (racine/'test/sql/publication_sportive_migration.sql').read_text(encoding='utf-8'))
+                 (racine/'db/2026-12-05_publication_sportive.sql').read_text(encoding='utf-8'))
         php=nom+'-php'
         executer('docker','run','--rm','-d','--pull=never','--network','container:'+nom,'--name',php,
                  '--mount',f'type=bind,source={racine},target=/projet,readonly',
@@ -41,10 +41,15 @@ def main():
                  'php:8.3-cli','sleep','3600')
         crees.append(php)
         executer('docker','exec',php,'docker-php-ext-install','mysqli')
-        for fichier in ['api/lib/publication_sportive.php','api/sync/publication-sportive.php','test/unit/publication_sportive_sql_test.php']:
+        for fichier in ['api/lib/publication_sportive.php','api/lib/penalites_officielles.php',
+                        'api/lib/migration_publication_sportive.php','outils/migrer_publication_sportive.php','api/lib/matchs_lecture_sportive.php',
+                        'api/sync/publication-sportive.php','api/sync/capacites-sportives.php',
+                        'test/unit/publication_sportive_sql_test.php','test/unit/penalites_officielles_sql_test.php']:
             print(executer('docker','exec','-w','/projet',php,'php','-l',fichier).stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_sportive_sql_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_sportive_routes_test.php').stdout,end='',flush=True)
+        print(executer('docker','exec','-w','/projet',php,'php','test/unit/penalites_officielles_sql_test.php').stdout,end='',flush=True)
+        print(executer('docker','exec','-w','/projet',php,'php','test/unit/penalites_officielles_routes_test.php').stdout,end='',flush=True)
         for fichier in ['publication_lecture_test.php', 'publication_destinataire_test.php']:
             print(executer('docker','exec','-w','/projet',php,'php','-n','test/unit/'+fichier).stdout,end='',flush=True)
     finally:
