@@ -73,7 +73,8 @@ def main():
                                 'api/sync/capacites-sportives.php','test/unit/penalites_officielles_sql_test.php']:
                     executer(str(php), '-l', fichier, environnement=environnement)
                 for fichier in ['publication_sportive_sql_test.php', 'publication_sportive_routes_test.php',
-                                'penalites_officielles_sql_test.php', 'penalites_officielles_routes_test.php']:
+                                'penalites_officielles_sql_test.php', 'penalites_officielles_routes_test.php',
+                                'publication_generique_routes_test.php']:
                     executer(str(php), 'test/unit/'+fichier, environnement=environnement)
                 # Les doubles mysqli des tests de lecture exigent l'absence de l'extension native.
                 ini.write_text(f'extension_dir="{php.parent / "ext"}"\nextension=php_pdo_sqlite.dll\n', encoding='utf-8')

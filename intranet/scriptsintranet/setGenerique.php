@@ -8,6 +8,13 @@ $database = 'intrasyncstats';
 $valeur = json_decode($_POST['valeur']);
 $table = $_POST['table'];
 $mode = $_POST['mode'];
+// La clé appartient au protocole de publication, jamais aux écritures génériques.
+foreach ((array)$valeur as $champ => $contenu) {
+	if (strcasecmp(trim($champ, "` \t\n\r"), 'publicationSportiveCle') === 0) {
+		http_response_code(422);
+		die('CHAMP_PUBLICATION_SPORTIVE_RESERVE');
+	}
+}
 $critere = str_replace("'","",$_POST['critere']);
 
 

@@ -1,0 +1,730 @@
+[
+  {
+    "fichier": "site-web/admin/abonequipeligue.php",
+    "sha256": "2c19d1c7cb23775ee63defc86bf47faba513437ba945f6e1c5daf5dd1cb1a171"
+  },
+  {
+    "fichier": "site-web/admin/attribueJoueur.php",
+    "sha256": "2b2ff49297f6fb6cdf2b5125fa53021d11a37ea0a46919780bb0a3cf151bafe5"
+  },
+  {
+    "fichier": "site-web/admin/enregistreFichier.1.php",
+    "sha256": "1bffcb9fb41ac473d99fa3ae2f78de5d785a3ee6c2083e0ab52e50e4ae8f26c4"
+  },
+  {
+    "fichier": "site-web/admin/enregistreFichier.php",
+    "sha256": "9493a8c460241df50be3bef0b5ddabff994072fcb81360c972a5eb6b44efd2f8"
+  },
+  {
+    "fichier": "site-web/admin/enregistreMasseJoueurs.php",
+    "sha256": "97be9b78bd58e46f9ce9a9debf8814a88d54a8bac35768c5b91ee972d338d8c3"
+  },
+  {
+    "fichier": "site-web/admin/modifierequipe.php",
+    "sha256": "71a829f87051aeeedc47984ba097d48c4f6ef7fcd46246d7eeeb1ffe44511cec"
+  },
+  {
+    "fichier": "site-web/admin/modifierligue.php",
+    "sha256": "33e71dde85ee66af39c26ddc2cb4625ed649cbda9ee9690e32d34cc709f1cc3c"
+  },
+  {
+    "fichier": "site-web/admin/modifiersaison.php",
+    "sha256": "a80c6ad9382e960d5c7d5044a68302df2e6a3e6d6e9b17f7a58396fa83e33c60"
+  },
+  {
+    "fichier": "site-web/admin/scriptinscription.php",
+    "sha256": "f01e1a671ef1c391e8dce13a48ee1fefc260e787128a7659f3d84a087c192bf0"
+  },
+  {
+    "fichier": "site-web/admin/scriptprofil.php",
+    "sha256": "278ad635c37698d72205530e5140ca436536ec03f61dfe3e7557cfc63bd23313"
+  },
+  {
+    "fichier": "site-web/admin/verif.php",
+    "sha256": "2e52774a9ed0d5ef0958d09832c0c98b82346e8683d58243c62a8ee1bd41cbaa"
+  },
+  {
+    "fichier": "site-web/admin/verifinscription.php",
+    "sha256": "5b6ec2b2249a8ef1ace886de58408d0a76a080f9b609835f0d412316579d6cfc"
+  },
+  {
+    "fichier": "site-web/api/getEvenementInstant.php",
+    "sha256": "67ffce00ee9b50f8dea21140b86b68db52613fd72797359c4f81148d7a01dfcb"
+  },
+  {
+    "fichier": "site-web/api/getEvenements.php",
+    "sha256": "fc250ec757ae35dcbee1dc80c8984fcfe9534dc41b423ff30a56e57e93f5b03d"
+  },
+  {
+    "fichier": "site-web/api/getEventTypeDetail.php",
+    "sha256": "0c814b56fffd3cff19b7285d67f0a497823b7c49a1e745915e99da50953a48f1"
+  },
+  {
+    "fichier": "site-web/api/getMatchEnCours.php",
+    "sha256": "e42adc2e384fd1c371b898cdc9953c1d922befcc05ca7e32aa58f071ba9721a0"
+  },
+  {
+    "fichier": "site-web/api/getVideosParLigueEtPlateau.php",
+    "sha256": "544c1c4131f5fa659631a447564b8cf6072f61efb4cf037b2e2215695b3b12d3"
+  },
+  {
+    "fichier": "site-web/api/lib/evenements_avec_videos.php",
+    "sha256": "5141a5423b29dcd026729a45b354b971c6ba39897477de281a1c2cee7f2cc54e"
+  },
+  {
+    "fichier": "site-web/api/lib/match_actif_surface.php",
+    "sha256": "fa45a4501dd413e68e948579737995c096f059c6135fba72dd1c9e4c674278d9"
+  },
+  {
+    "fichier": "site-web/api/lib/matchs_lecture_sportive.php",
+    "sha256": "a291baf0b0fc65edf9c8ca1df168f959207cd3fcca6fcc2b3ed47d3bcbb9eee3"
+  },
+  {
+    "fichier": "site-web/api/lib/migration_publication_sportive.php",
+    "sha256": "bf0bab359a3ca8c1cd24fa937643423acc7af924ab46ab6f5b5362dccd0735ee"
+  },
+  {
+    "fichier": "site-web/api/lib/penalites_officielles.php",
+    "sha256": "54f71f261e63365261f58c8996202c67fec554cc8088788539e2c8f7649f5473"
+  },
+  {
+    "fichier": "site-web/api/lib/publication_sportive.php",
+    "sha256": "b8ce246c2234b9370760b1bc0730bc0e57c5a21f99e94d50fb2dd471030f9d2f"
+  },
+  {
+    "fichier": "site-web/api/sync/event.php",
+    "sha256": "36f9c6375498ad7b8aa3633e986a878b397a5db3835e84f64a76e6ec0d6629aa"
+  },
+  {
+    "fichier": "site-web/api/upsertEvenements.php",
+    "sha256": "8d4f6d82bd4e54a33f886c62f0b6d2076b2088e92f9d086bf5bd3b9fc5860644"
+  },
+  {
+    "fichier": "site-web/attribueJoueursDansEquipe.php",
+    "sha256": "205e032f27da32f2af9330c5f374a932e763a3845830000ef3f5225e3df07499"
+  },
+  {
+    "fichier": "site-web/base_documentaire/audit_affiliations_multiples_legacy.md",
+    "sha256": "3b1a03936bd9c43b4326d292902aa9df4d44afc9b98db67281d5385e67d2307c"
+  },
+  {
+    "fichier": "site-web/base_documentaire/base_de_donnees_syncstats.md",
+    "sha256": "f3260c32437b3530300db9994cfcb98a700794f7cdb69c07d6955a900ee8fca3"
+  },
+  {
+    "fichier": "site-web/base_documentaire/catalogue_penalites_legacy_2026-12-06.txt",
+    "sha256": "9d3774444378ff45f9ee0040fc2ce3e12141a9445f158a0d62c9691183f73da9"
+  },
+  {
+    "fichier": "site-web/base_documentaire/penalites_officielles_sans_capture.md",
+    "sha256": "a8423f777346503ea5e1a86cee254d92c2faadaaf67a35445e8013f34ef1293f"
+  },
+  {
+    "fichier": "site-web/base_documentaire/publication_sportive_legacy.md",
+    "sha256": "b6024ae2aa09759259ad65fa51aa188c1c0bd039e7b92ee1319f84ab3d8faf32"
+  },
+  {
+    "fichier": "site-web/base_documentaire/publication_sportive_migrations.md",
+    "sha256": "3d5d113e5576cd7e7af5e8c2165102d2d60ef95453c3dacb36312618c6b179b5"
+  },
+  {
+    "fichier": "site-web/base_documentaire/relais_ci_cd_migrations_sportives.md",
+    "sha256": "ff47efc92d056730ffa500c5a9d38ba89d0bff743a2b4a1f7348ba35ae520270"
+  },
+  {
+    "fichier": "site-web/db/2026-11-26_match_actif_surface_index.sql",
+    "sha256": "302c316aa82a3f888741281bd87f1733acaebe6a9abcc8bdd4a67b9bc68f5110"
+  },
+  {
+    "fichier": "site-web/db/2026-12-05_penalites_officielles.sql",
+    "sha256": "b01942914877249a50474b4c86d16fe43aefc326720ab6151b2b1fbaf1185c77"
+  },
+  {
+    "fichier": "site-web/db/2026-12-05_publication_sportive.sql",
+    "sha256": "e8e70c6181d7e839d89d78044868156beca9fa42faad546cdddbcb56c67ac957"
+  },
+  {
+    "fichier": "site-web/db/2026-12-06_catalogue_penalites_legacy.sql",
+    "sha256": "641a81426c8cb6dd1233b6003e9a1581403391e613b825a8964055958cdb98d4"
+  },
+  {
+    "fichier": "site-web/db/2026-12-06_catalogue_penalites_legacy_verification.sql",
+    "sha256": "7282bdc9dd37e50616ebfb504d7bdd80e19f3ee25a717c6e7442e53725f984b7"
+  },
+  {
+    "fichier": "site-web/docs_api_evenements_avec_videos.md",
+    "sha256": "4d525c1d9daf0ab4b2347560115c9d004533565ed8c7f26fb8f99e0956094ef1"
+  },
+  {
+    "fichier": "site-web/docs_api_match_actif_surface.md",
+    "sha256": "f76c970685e4a48fdaad5f73b672fac942f062ee34edf800957850e7dd7767ed"
+  },
+  {
+    "fichier": "site-web/docs_api_recherche_lecture_sportive.md",
+    "sha256": "e1e0d22a87761fbb44f3dd3dd0f05097bc7867beb0db8fdb06746ef52ae61448"
+  },
+  {
+    "fichier": "site-web/docs_legacy_prod_multivues_investigation.md",
+    "sha256": "ff8eedfa3286d2061be3ec70fe98ad06d1a0e7baac800caaefca8e5176a42e80"
+  },
+  {
+    "fichier": "site-web/scriptserveur/JoueurDeEquipeALigue.php",
+    "sha256": "dcb632173ecc8afe0ad9281dbb8a2172d6a9d0ef55a8de7484879b439f596e72"
+  },
+  {
+    "fichier": "site-web/scriptserveur/abonneJoueurDansLigue.php",
+    "sha256": "80a6f48003df54d044443003d45459dc8cc0114e91bde71610bc57626e93f695"
+  },
+  {
+    "fichier": "site-web/scriptserveur/changeJoueurDeLigue.php",
+    "sha256": "9e93ac51019fe0013813c4dd82447930601b25c9d944a4805e64ef99301a1420"
+  },
+  {
+    "fichier": "site-web/scriptserveur/demandeRestoreVideo.php",
+    "sha256": "35b3e8f41ea3d44c5501139a1c6b11b204542fab7499866162f6da7f9a164d5c"
+  },
+  {
+    "fichier": "site-web/scriptserveur/elimineDoublons.php",
+    "sha256": "e27aa6f4c447201f7f42b75024e18d43fe4606772b97af049fc82774c9458e92"
+  },
+  {
+    "fichier": "site-web/scriptserveur/getVideosOrphelins.php",
+    "sha256": "0c3d4ee9e7e9552d25ea57ffa93ef518caec0290263dd16e0c9e6c9a4d3ee721"
+  },
+  {
+    "fichier": "site-web/scriptserveur/migreVideoVersMatchId.php",
+    "sha256": "b438f967285ee745e54cb3be8fec0aaef620aff1009d0a542fd47dd3aa5f20d9"
+  },
+  {
+    "fichier": "site-web/scriptserveur/nettoieVideos.php",
+    "sha256": "3bc141d11821a5d3910a9344e2bd6c43f1e19c541882d48227f04b17206d9021"
+  },
+  {
+    "fichier": "site-web/scriptserveur/normaliseChrono.php",
+    "sha256": "5807f98ea05063ed91c89a194cd2bb359a3a7378febd540e4dcc2469ce1c2718"
+  },
+  {
+    "fichier": "site-web/scriptserveur/normaliseDateFinAbon.php",
+    "sha256": "d90f2cfede4d671526c06a07f64624d736c44879cd32c272b42e281b6d683d6b"
+  },
+  {
+    "fichier": "site-web/scriptserveur/normalisePJ.php",
+    "sha256": "d8e6245516c8b54e476591609d1b5516ef9dfc8157960e650bbdeb3ccf4d35b7"
+  },
+  {
+    "fichier": "site-web/scriptserveur/normaliseReferenceVideos.php",
+    "sha256": "8d16db8f6feb93a6f382fc042c476948d56a4919eebb91759ba8eabd9b263f7f"
+  },
+  {
+    "fichier": "site-web/scriptserveur/normaliseUniteSpeciale.php",
+    "sha256": "36a133ab2c95a3f309ff476fe53e12df97a7f494333ac48e24048aad90d14b18"
+  },
+  {
+    "fichier": "site-web/scriptserveur/retroAssocieVids.php",
+    "sha256": "6bdad83a73ecc58c5ec11694ecd56d700dfde16cb262a5faf52f7dc3ab0fc5ef"
+  },
+  {
+    "fichier": "site-web/scriptsphp/abonjoueurligue.php",
+    "sha256": "8822312068d0e16debb3e0d1a7bbbd1d24d7351acd4a6d80164728af2cc1f762"
+  },
+  {
+    "fichier": "site-web/scriptsphp/actualiseMatchs.php",
+    "sha256": "b7b3c67033dfc56308d2d572179003b52871ca6842fee7483d9fd43c2e173a1c"
+  },
+  {
+    "fichier": "site-web/scriptsphp/ajouteVideos.php",
+    "sha256": "25333e359d4efa7b85fea42f255b2668984fc73287f8ca6715a742a39de70fd0"
+  },
+  {
+    "fichier": "site-web/scriptsphp/ajusteDelai.php",
+    "sha256": "28697ea1451765164784f81af4e7a77ba767a0769e02a52801c43fc6f2329b66"
+  },
+  {
+    "fichier": "site-web/scriptsphp/calculeMatch.php",
+    "sha256": "7803c7316118306040d52163a71dfef7211f6f99bcb478c94de35d9b8f55b056"
+  },
+  {
+    "fichier": "site-web/scriptsphp/calculeMatch2.php",
+    "sha256": "dd09498b480a732b653eb5b473c8b831b06cb941dfdfe8733ea6ff978a69ddcd"
+  },
+  {
+    "fichier": "site-web/scriptsphp/calculeUnMatch.old.php",
+    "sha256": "06b753c30b8abc6781c91275894202f719a2ecd7ac66088e1a1a0c0cbfd71abe"
+  },
+  {
+    "fichier": "site-web/scriptsphp/calculeUnMatch.php",
+    "sha256": "916fa1202154d43657227deeade8236e6f3c7c57fa8a14f6f67d81ea818cb352"
+  },
+  {
+    "fichier": "site-web/scriptsphp/changeAngleOk.php",
+    "sha256": "2fb34814c51423cd0dd0e668accc31773f49ec3894eec9a88a9e97cc8bc6aa14"
+  },
+  {
+    "fichier": "site-web/scriptsphp/customCalculPoints.php",
+    "sha256": "c0f4cb16ce7d7a80dc301e6750a968622126596deb74191f5c2b8d40bcb758ec"
+  },
+  {
+    "fichier": "site-web/scriptsphp/effaceCam.php",
+    "sha256": "5ceb3b08c387e3b05a3afc86b0c8602e47ea71b9703af5588d3382375e1b9e34"
+  },
+  {
+    "fichier": "site-web/scriptsphp/effaceVideo.php",
+    "sha256": "c2eb985828dd318e69e779bad8c2b6362f5ddc816b82f9945863860904b3550b"
+  },
+  {
+    "fichier": "site-web/scriptsphp/evalueVid.php",
+    "sha256": "18a8c973e640bd18a368d78fc162b270b9c38b11ff380a71f6b2f3b700bd1e1d"
+  },
+  {
+    "fichier": "site-web/scriptsphp/fusionne.php",
+    "sha256": "282de666cbc965a5cf605d3c85104636d82644983e87a03cd249ae5f0d67a410"
+  },
+  {
+    "fichier": "site-web/scriptsphp/get3etoiles.php",
+    "sha256": "06fcbdd952a562d4c472499c6b70d03cbefcefe07f614b3e2b291696d7d35564"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getArbitres.php",
+    "sha256": "f1013e45633bfd5feccc1a1c80cc99e8bf64c31c83735aa21fd4f6bd39c904cf"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getBoiteContexte.php",
+    "sha256": "36ced2e495d0d8f08e8261f98d822214373e25ac838c072d87d04e3aecaf2080"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getGenerique.php",
+    "sha256": "e814c26410f14ca2cb117030ca699f124c659782d83832ae11082c85b396da6d"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getJobsArbitres.php",
+    "sha256": "2738a1a35c978dcce9fc0f715d40bd67b637f9d92e386775675d3bfd2bf4e7b9"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getRoles.php",
+    "sha256": "cb3e54bf2f5896603fb70ace280027f2b205809996b0a743bc6b9c79388f18af"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getSaisonActive.php",
+    "sha256": "7a79d29fe0ccac79218d04904db3a99256f6c0081cfa0510e15100293c6788cc"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getVideoEtContexte.php",
+    "sha256": "17761e4f7fe1180737d564d5c9dde33ac2858a0d52ebbd59d8ec6ad2806039d6"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getVideos.php",
+    "sha256": "5c9f61264e8168ea64158a9e8f3a0b4d46bcb22926f484b03a650c8aba7150d5"
+  },
+  {
+    "fichier": "site-web/scriptsphp/getVideosParBut.php",
+    "sha256": "04967c7b915b09e59ae48a232388ce0f114f373ecb57f71d64a5ab741e523582"
+  },
+  {
+    "fichier": "site-web/scriptsphp/incrementeVidNbVues.php",
+    "sha256": "bcd4c95cdc4542d42ef417ca69703f192412ea529b500247e3b8828edb175dc5"
+  },
+  {
+    "fichier": "site-web/scriptsphp/infoMatch2JSON.php",
+    "sha256": "d55e15f9f46802a2f2e33ee66baa585b116ce8f22605c0a07996e0c7a15ee131"
+  },
+  {
+    "fichier": "site-web/scriptsphp/joueursDansLigueMeneurs.php",
+    "sha256": "da20320bc7191ad27d208ea536a0d894b84fc21a4b0344a854353d78a7cfd31f"
+  },
+  {
+    "fichier": "site-web/scriptsphp/listeEquipes.php",
+    "sha256": "39cb9c791c527a9d2bda9f4fcd848ffb6bbf68d4a1eb7707aae16f11978ab1a1"
+  },
+  {
+    "fichier": "site-web/scriptsphp/matchsDsSaison.php",
+    "sha256": "1d533c0d63ec8918164bdbfd05ce3fa1277b41fb941dcc190fbccb5defd4f65e"
+  },
+  {
+    "fichier": "site-web/scriptsphp/matchsDsSaisonLight.php",
+    "sha256": "8c3e05dccff1cbcf283fb5407720387b28a6d80fb72fd6a3e687ebfa3e50aec8"
+  },
+  {
+    "fichier": "site-web/scriptsphp/messageVersBD.php",
+    "sha256": "df27d4463989f1f3c2fcf13fd275e2475ef49527490368db924e0afbbcb9fac1"
+  },
+  {
+    "fichier": "site-web/scriptsphp/modifierMembre.php",
+    "sha256": "aa260e27d9cd5cf5dbb0773ef14f20485d023d4a47a472cc390c3900f384d714"
+  },
+  {
+    "fichier": "site-web/scriptsphp/monreste.php",
+    "sha256": "5f13f686f5efe7d6d248cbb5aa0a939296b7e1e826bcf4fe087c188b610b08f6"
+  },
+  {
+    "fichier": "site-web/scriptsphp/scriptprofil.php",
+    "sha256": "c251d00fadb3ab1a67ec0e9ce056468471eb4cbbe47bb3714a085596ffdfdeaa"
+  },
+  {
+    "fichier": "site-web/scriptsphp/sendMessage.php",
+    "sha256": "79d0dae9d366a149c3ca85b0c577c9393107eea2d9da8b104da850b13f54bddc"
+  },
+  {
+    "fichier": "site-web/scriptsphp/sendPostulation.php",
+    "sha256": "570f38a8240e32a8ea8367bdd8698d819b880eb7666ade20c32419d3e740f64d"
+  },
+  {
+    "fichier": "site-web/scriptsphp/setArbitres.php",
+    "sha256": "b6586e09398b9f364400612324a587ba877b98ad19060cb2f366f1eee0ae976e"
+  },
+  {
+    "fichier": "site-web/scriptsphp/setGenerique.php",
+    "sha256": "b99d5b215fb0a8edc50dc09aafc300f9ad3a480d289f25d4eff80339fa1f3ee8"
+  },
+  {
+    "fichier": "site-web/scriptsphp/statsJoueur2JSON.php",
+    "sha256": "422ec940362ae2f86977a42ee6a103bae99de06c21862424af3f50e450862259"
+  },
+  {
+    "fichier": "site-web/scriptsphp/statsMatch.php",
+    "sha256": "f5e1b63187f3639ae087381000e6f15ce4f29cbe76b04942203d522054bee1cd"
+  },
+  {
+    "fichier": "site-web/scriptsphp/updateEquipeMatch.php",
+    "sha256": "82bfcc702195ecfe623f08881e6b2541792b722d75773610328d74f24594853c"
+  },
+  {
+    "fichier": "site-web/stats2/Ligues2JSON.php",
+    "sha256": "9e9303ad12b6287ef6bdf1060562dc32bc3de403bc5de3b0fae707aac7743ab5"
+  },
+  {
+    "fichier": "site-web/stats2/attribueJoueursDansEquipe.php",
+    "sha256": "faea5b88db0015e0d3284a06dd238cc305c9f37169981144869d59fca4643a77"
+  },
+  {
+    "fichier": "site-web/stats2/classement2JSON.php",
+    "sha256": "cf5a8868de3187f67c478b987213fc493c6ce169b03f3d689b9e123241481db3"
+  },
+  {
+    "fichier": "site-web/stats2/classement2JSONPOST.php",
+    "sha256": "61371ebd925d5eff41919394715810060b33ef3ed33b42b68375b98aa8f6ebae"
+  },
+  {
+    "fichier": "site-web/stats2/effaceMatchAVenir.php",
+    "sha256": "199996bfd8d16fff4718b2a45b067d89719e64c93d710e8bc162c2088ea10e4c"
+  },
+  {
+    "fichier": "site-web/stats2/equipe2JSON.php",
+    "sha256": "abcfad4eedf5fc540eda8eac7fc7667adf7da2f914f200ad0ccf12f6dbadc0ba"
+  },
+  {
+    "fichier": "site-web/stats2/gardiens2JSON.php",
+    "sha256": "c2935e23095bb03c3119d6e32d10d19569d0f255bd2ee5856e06377c15f36995"
+  },
+  {
+    "fichier": "site-web/stats2/getArena.php",
+    "sha256": "f18e9b1aa8556ee42f73746efb2c1a8f277fec3b05bc7a8bd7302869dedeb90f"
+  },
+  {
+    "fichier": "site-web/stats2/getArenaSyncCam.php",
+    "sha256": "78d33177db75a27ad1cbe836e21b4025dffc5104b8aacea3d80bff8d518d7093"
+  },
+  {
+    "fichier": "site-web/stats2/getMatchAVenir.php",
+    "sha256": "594588c6dfa49d8320ee7b88a9fd3f5569007975c2fa6cb056c5a77eb9306908"
+  },
+  {
+    "fichier": "site-web/stats2/getPermissions.php",
+    "sha256": "31b5ec41d3f6c32729812df4fe3253e3aa4c8e190ccbc95a90ba8e131cab71c4"
+  },
+  {
+    "fichier": "site-web/stats2/infoLigue2JSON.php",
+    "sha256": "18d68dd25c19c6d43638b2388bc719115f871f26c73df828397a1131dc43d0aa"
+  },
+  {
+    "fichier": "site-web/stats2/infoMatch2JSON.php",
+    "sha256": "48e4ea60a07af0bbd91b353b5e9e6b72532d47a70f4ce05faa07519e18825e0f"
+  },
+  {
+    "fichier": "site-web/stats2/joueursDansLigue2JSON.php",
+    "sha256": "dbb8ec275e7c4183e9d6c271a718467975669d82ee010948093bc4b337ca3238"
+  },
+  {
+    "fichier": "site-web/stats2/joueursDansLigueMeneurs.php",
+    "sha256": "5deb98d6bab74f410d0618a00a3d3dab50b34bb82ed3ae09ed6278c27f78d854"
+  },
+  {
+    "fichier": "site-web/stats2/listeEquipes2JSON.php",
+    "sha256": "52adc578ac294402c131459d723acecdc10788a5b5b3f20ba72a83fc1e355d34"
+  },
+  {
+    "fichier": "site-web/stats2/listeLigues2JSON.php",
+    "sha256": "f23abdd9733a7e81aed53a032de7eb0d579faba60bc7d3cf0bee760fd3d2255d"
+  },
+  {
+    "fichier": "site-web/stats2/listeMatchs2JSON.php",
+    "sha256": "93e03e74ee55af03bec406bc600fde886a82e23f2fa1af627e86498334b9003b"
+  },
+  {
+    "fichier": "site-web/stats2/meneursDN.php",
+    "sha256": "19c7a5d5df105091e91728a3f13a54ed133ea50478b0ede6afcd6b8e2c6fa7f8"
+  },
+  {
+    "fichier": "site-web/stats2/meneursUnitesSpeciales.php",
+    "sha256": "9459e102cf4a1b69d6f69786c0afc52da33aa72914d4e9307a7f921aafb6ac5d"
+  },
+  {
+    "fichier": "site-web/stats2/perso2JSON.php",
+    "sha256": "c823be19580e16da42e243c4df0f910b12c1915094af0ca0ac62a37ae6ef17e9"
+  },
+  {
+    "fichier": "site-web/stats2/perso2JSONGET.php",
+    "sha256": "ce04d45f233aa76ae6c5a52733da64d21c32f6c2fb6db8783314dbe023d3d86a"
+  },
+  {
+    "fichier": "site-web/stats2/profilDeJoueurId.php",
+    "sha256": "a4806a937c95fa8270708a47e05c379626c84302339eb26b4b4227464861648e"
+  },
+  {
+    "fichier": "site-web/stats2/profilDeUserId.php",
+    "sha256": "52f6571604cbec7ac8f4d3bb04a4dc90591707a564e0b23eeeba1448b22bd9fa"
+  },
+  {
+    "fichier": "site-web/stats2/setBatchAVenir.php",
+    "sha256": "9b44309dec56aa5c1702e5657560552ad954ec522fe64f8e874db9a61c9d4450"
+  },
+  {
+    "fichier": "site-web/stats2/setEquipeDansMatch.php",
+    "sha256": "e5975a5c2753cc8c311323752f0641833ecebc4827098fd8fa99571356214152"
+  },
+  {
+    "fichier": "site-web/stats2/setMAJBut.php",
+    "sha256": "08c07219de04b11c3b26a875f0c023c28cbb625a0cb9793849341b686294729a"
+  },
+  {
+    "fichier": "site-web/stats2/setMAJClip.php",
+    "sha256": "f8e7cafe824d120b4ffa8ed55127ee39bba3e1b09294b3174259a759d50e69f6"
+  },
+  {
+    "fichier": "site-web/stats2/setMAJFus.php",
+    "sha256": "b2493f4951697fb16cc3f28b7b6cf60c00f57423c5b4f09807506a18abad0f7d"
+  },
+  {
+    "fichier": "site-web/stats2/setMAJPun.php",
+    "sha256": "89f8c5a9b0b1cf078bab25a581692e33c5916293ff981e86985985f2e255175a"
+  },
+  {
+    "fichier": "site-web/stats2/setMatchAVenir.php",
+    "sha256": "9880ea48680e31ef3c1aa6052e1b53218d0604b5b8fbb096fcee11cb0ccf0fb7"
+  },
+  {
+    "fichier": "site-web/stats2/sommaire2JSON.php",
+    "sha256": "c0492c5b5fe0c83e101d53d2fa49ff2971b5451ad452dba0b4df5de43eecf862"
+  },
+  {
+    "fichier": "site-web/stats2/stats2JSON.php",
+    "sha256": "1acc2948dbf8f3b606397f863a67b4d391310dbd6c7930b6d49274c2ccbf8776"
+  },
+  {
+    "fichier": "site-web/stats2/statsJoueur2JSON.php",
+    "sha256": "90c162438575ba6375cd03e8d6ea781cdde00cbe46343821301bf21e3f095f08"
+  },
+  {
+    "fichier": "site-web/stats2/statsequipes.php",
+    "sha256": "9c64f38b060f2a99a2dd9f2c4c56dbf51d96be5fc23799ffaeda3d6c8798cc1c"
+  },
+  {
+    "fichier": "site-web/stats2/unitesSpeciales2JSON.php",
+    "sha256": "8de1838002d243452ef625ae6c31cbf40a807ebea4c8ad654dde4da99b1f696a"
+  },
+  {
+    "fichier": "site-web/stats2/user2Ligue.php",
+    "sha256": "57a7121385d342fa9ec49a3fd729e2f095a68469b72a9f60e971d33892fe413c"
+  },
+  {
+    "fichier": "site-web/stats2/user2ligueetplus.php",
+    "sha256": "b1ba971d49a75f9c6c66aee29a35cbd186c4dcde87057b7b0f6d71dc1d510045"
+  },
+  {
+    "fichier": "site-web/statsJoueur2JSON_old.php",
+    "sha256": "745ef9ff5d639e8785f9f14aff14ef50d14a7b318e9947705b6ed9ed395fcaf6"
+  },
+  {
+    "fichier": "site-web/syncMatchs.php",
+    "sha256": "35ae5f38beaaf0dbcc406c104f6b49e0cbd439c89219d1de3c2a85f31612c29b"
+  },
+  {
+    "fichier": "site-web/syncTransactions.php",
+    "sha256": "58f0fd2016f45105abbd2cf984b9fefbb2af9cd80de6b0d0ad58a3769ebb1799"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/dechargeVideos.php",
+    "sha256": "c8099257e8ebe0cd45dae6757f218b5b414ad581c46d93bd481555220e37d6aa"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/getCommandes.php",
+    "sha256": "3f0e4765fc791ccd1d2b3710befc8922d21020eb88e5ae1bc6bfdd91cb24bcbe"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/infoMatch2SB.php",
+    "sha256": "ddac63804e31b3c4e1c60a310f9955de16cc2dd181a564028cfa5384d4fe7771"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/punitions2SB.php",
+    "sha256": "4cb6c183a3073763f64dffabb8aaef54b6f7dede2c02266f052dac3893bb5105"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/syncEquipesSB.php",
+    "sha256": "177911df705abe49d7b0e727d290429c2fa5a1005f2e8548638b97ff6b6c96a9"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/syncJoueursSB.php",
+    "sha256": "090e0af02b4e400919eabedd2cc2e6660214532db6b1498c4db29c76ef15be8f"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/syncMatchsSB.php",
+    "sha256": "3dfb52bcfa782d3ce14b7651817821aa0592ce3b5a031bc2e97b9981533511a5"
+  },
+  {
+    "fichier": "site-web/syncboard/scriptsSB/syncTempsCam.php",
+    "sha256": "6bc2111222afe4086a705422648e319600e6e49ac86b3a767cdc4dc343cf52eb"
+  },
+  {
+    "fichier": "site-web/syncscript/ParMatchSyncTempsCam.php",
+    "sha256": "9dfe040b1f717626623fae9dd16db973940708451ff22b7852012a80a20b9208"
+  },
+  {
+    "fichier": "site-web/syncscript/dechargeMatchs.php.old",
+    "sha256": "99c8a09ebd01bb4e7d8bc16257160581e1137112ad90b12a9419abd65c608661"
+  },
+  {
+    "fichier": "site-web/syncscript/dechargeMatchs_2.php",
+    "sha256": "be8c1d43db562fb70b6c8ee63c3ba67a9e5f8fd8244e7bd4efe4be8b07061234"
+  },
+  {
+    "fichier": "site-web/syncscript/dechargeMatchs_2.php~",
+    "sha256": "3e77402f77da27b736de6f6fc95a22cb1b67a967c8a5c97435953765d2ff3a93"
+  },
+  {
+    "fichier": "site-web/syncscript/dechargeTransactions.php",
+    "sha256": "c304e6170c4872e3da3d530ef761c0738f8d5b476f7e0a8337a3663a727ec54e"
+  },
+  {
+    "fichier": "site-web/syncscript/parRefGetTemps.php",
+    "sha256": "de9b6f613b4e17af3e7837fe0816dd4c6ae8c2df68be71e15926f613c7ec59a8"
+  },
+  {
+    "fichier": "site-web/syncscript/photoJoueurUpload.php",
+    "sha256": "73f9482c3d977dddfc573d1defacde9dff6137377c60f5bf5809e67f8170dd6b"
+  },
+  {
+    "fichier": "site-web/syncscript/preEnregistreVideo.php",
+    "sha256": "4a5bf3a2e51a2488ff3709d312f729a9e3539e8b09fc6412dc3f49320ceb082a"
+  },
+  {
+    "fichier": "site-web/syncscript/syncInscription.php",
+    "sha256": "78242dc0efbae95159c0c50c632e91dd8aa515a8531d7b192d8bc700d239cf8c"
+  },
+  {
+    "fichier": "site-web/syncscript/syncMAV.php",
+    "sha256": "67e2d06c1e411dcbed9f369692d7c1e360d12b9267590296d95a6dc6277c645d"
+  },
+  {
+    "fichier": "site-web/syncscript/syncMatchs.php",
+    "sha256": "9234a693cb5ce8c814412d78dba403230ecd024d729744df80e3292dae8e0fc8"
+  },
+  {
+    "fichier": "site-web/syncscript/syncMatchs2.php",
+    "sha256": "3e64488427a4ccd1524c2328d0907cdc2763e2ffe26508d5634140c9a8635caa"
+  },
+  {
+    "fichier": "site-web/syncscript/syncPushTempsCam.1.php",
+    "sha256": "2e59cd6299a776ed78994aeb5db1389516cec0fae12f40d6fc9eace1211130ee"
+  },
+  {
+    "fichier": "site-web/syncscript/syncPushTempsCam.2.php",
+    "sha256": "0708aff4ebdfaa25c3b0208ad3a70100dde6da74fc652d6c2fff27fc8ab68acf"
+  },
+  {
+    "fichier": "site-web/syncscript/syncPushTempsCam.php",
+    "sha256": "db9baaf6588f5783aac6eedec19c3a14811b42accee9adf346fa1539911c12ce"
+  },
+  {
+    "fichier": "site-web/syncscript/syncPushTempsCam.php.orig",
+    "sha256": "53cb2d269e757f02c3839d587495e4bb8b6a7d40b3f0fcfc9dda7b695392fd4b"
+  },
+  {
+    "fichier": "site-web/syncscript/syncTempsCam.1.php",
+    "sha256": "cdc5a4f2dea1bacc699d797a1eb451f2fc59b043f708ba90ecded405a377183d"
+  },
+  {
+    "fichier": "site-web/syncscript/syncTempsCam.php",
+    "sha256": "976820a58eff49ec78701985afdf63ef323a03cfdf87ac34adbc5d5d38da52ab"
+  },
+  {
+    "fichier": "site-web/syncscript/syncTransacEquipe.php",
+    "sha256": "6df41a60b214ecba7885a95e6d1bbdb3a74568ebbbfb2882d96e4537423cd65e"
+  },
+  {
+    "fichier": "site-web/syncscript/syncTransactions.php",
+    "sha256": "2bfbab4a91650463f6907394256098fa30947e551d84b43e85fbee5b3040dd48"
+  },
+  {
+    "fichier": "site-web/test/actualiseMatchs.php",
+    "sha256": "6179482683a6ec76031d34b6126ddb5afb5889c2fbe665fe161c34f82d168124"
+  },
+  {
+    "fichier": "site-web/test/gameBooking.php",
+    "sha256": "3f5e7e8eadb8e506eff9bcca4f57556abd708ed74caa610ebfd711fa038a8555"
+  },
+  {
+    "fichier": "site-web/test/sendMessage.php",
+    "sha256": "4a367043bedf2bf64281dd51fa7561fefd69eaaf5bbfa915125d1d9638ce6313"
+  },
+  {
+    "fichier": "site-web/test/sql/publication_sportive_fixture.sql",
+    "sha256": "c4de9bd9742079a865b8d6e6e8f6b1b248949d78635642308608157862db2c54"
+  },
+  {
+    "fichier": "site-web/test/syncTempsCam.php",
+    "sha256": "3a6679c1e507a282558c36b73b0598b7ec053747318bbd3b97443d72fc4363c2"
+  },
+  {
+    "fichier": "site-web/test/tLigues2JSON.php",
+    "sha256": "e5c6f5e87f4adb6daccfcf517e46d857d550050af6264dcaf89ea070ac06e92e"
+  },
+  {
+    "fichier": "site-web/test/tequipe2JSON.php",
+    "sha256": "691cf0ce55c91921f31c210f4752a9a2225876eacce0efca975a35f747ad2ffd"
+  },
+  {
+    "fichier": "site-web/test/tgardiens2JSON.php",
+    "sha256": "655fb5c70a5b4671cac728ee822504889531a24dd71916ff64f335609f1b9589"
+  },
+  {
+    "fichier": "site-web/test/tjoueursDansLigue2JSON.php",
+    "sha256": "b292eb3b3fdacd2b492c4999fa7dd50e2f1d922b1f07ab1c10b04c025b682d15"
+  },
+  {
+    "fichier": "site-web/test/unit/match_actif_surface_sql_test.py",
+    "sha256": "100091c8d9654d8e513061cdc21f9455178c12776b687f869c358c823cfb1a63"
+  },
+  {
+    "fichier": "site-web/test/unit/matchs_sportifs_fixture.php",
+    "sha256": "0bdf524130b22a0d75369ead0c776cb3f4b1ac6d67194698791a9e7a09dd30dd"
+  },
+  {
+    "fichier": "site-web/test/unit/penalites_officielles_sql_test.php",
+    "sha256": "f6f6acad66c194480f3fd1bf29e9ce5cdcc0f597ab396dad5cb888e33bfea016"
+  },
+  {
+    "fichier": "site-web/test/unit/publication_sportive_sql_test.php",
+    "sha256": "7b4708bb6c89587e9f8cfb708edf8e11e0d4d35e6aaed05c86cb268301c9991a"
+  },
+  {
+    "fichier": "site-web/zdoc/consigne_syncstatsref_idempotence_evenements.md",
+    "sha256": "af22c0be1c9e8953d46f202c913157763c5731972523cb238e776be0dff1c58a"
+  },
+  {
+    "fichier": "site-web/zstats/match.html",
+    "sha256": "6f59f1401cf9cd7e5309198c8829e7a02a6a069450d61371290c4ada6b9e9bb9"
+  },
+  {
+    "fichier": "site-web/zstats/resultats.html",
+    "sha256": "b11df58195ee2a1e3191448733e409d869026897785496dae14e06ab86e1130d"
+  }
+]

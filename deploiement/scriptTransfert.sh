@@ -10,6 +10,10 @@ mode_simulation="false"
 
 if [[ "${1:-}" == "--dry-run" ]]; then
   mode_simulation="true"
+  # Ne pas charger de secrets ni ouvrir de connexion, même pour lister la cible.
+  echo "Simulation locale : transfert applicatif FTPS prévu ; configuration privée conservée."
+  echo "db/ et outils/ restent hors racine publique ; installation administrée préalable requise."
+  exit 0
 fi
 
 if [[ -f "$fichier_env" ]]; then
@@ -125,6 +129,11 @@ mirror -R -c --verbose=2 --parallel=${DEPLOY_PARALLEL} ${option_suppression} ${o
   --exclude-glob .sass-cache/ \
   --exclude-glob backUp/ \
   --exclude-glob backUp/** \
+  --exclude-glob db/ \
+  --exclude-glob db/** \
+  --exclude-glob outils/ \
+  --exclude-glob outils/** \
+  --exclude-glob "*.sql" \
   --exclude-glob node_modules/ \
   --exclude-glob node_modules/** \
   --exclude-glob vendor/bin/ \

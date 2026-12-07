@@ -1,0 +1,329 @@
+{"lignes": 1613, "occurrences": 1994, "fichiers": 294, "depots": {"fileserver": 1, "backend": 14, "infraascode": 4, "tests": 3, "syncstatsref": 311, "syncstatsdataservice": 171, "syncstats-system": 20, "synccam2": 4, "site-web": 884, "plateformeweb": 201}, "candidats_sql": 463, "types": {"INSERT INTO": 102, "SELECT": 287, "DELETE FROM": 41, "UPDATE": 33}}
+admin/modifierligue.php 79 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+admin/scriptinscription.php 70 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+admin/verifinscription.php 58 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+api/getEventTypeDetail.php 26 SELECT * FROM EventTypeDetail WHERE 1") or die(mysqli_error($conn)." Select EventTypeDetail Sport null")
+api/getMatchEnCours.php 354 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableEquipe.nom_equipe FROM TableEvenement0 LEFT JOIN TableJoueur ON (TableJoueur.joueur_id=TableEvenement0.jou
+api/getMatchEnCours.php 467 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIDSql}' AND code = 11 ORDER BY souscode ASC", 'erreur_sql_periodes', 'Erreur lors du chargement des
+api/getMatchEnCours.php 507 SELECT TableEvenement0.*, Video.*, TableJoueur.*,TableEquipe.* FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur.joueur_id)
+api/lib/matchs_lecture_sportive.php 18 SELECT E.* FROM TableEvenement0 E WHERE E.match_event_id = ? ORDER BY E.chrono, E.event_id'
+api/lib/matchs_lecture_sportive.php 23 SELECT V.* FROM Video V WHERE V.type = 0 AND (V.nomMatch = ? OR V.nomMatch = ?) AND V.reference IN (SELECT E.event_id FROM TableEvenement0 E WHERE E.match_event
+api/lib/publication_sportive.php 211 SELECT * FROM TableEvenement0 WHERE event_id=? AND match_event_id=?', [$id, $m['matchIdRef']])[0] ?? null
+api/lib/publication_sportive.php 243 SELECT * FROM TableEvenement0 WHERE event_id=? AND match_event_id=? AND code=0', [$butId, $m['matchIdRef']])[0] ?? null
+api/sync/event.php 114 DELETE FROM TableEvenement0 WHERE event_id = ?')
+api/sync/event.php 198 UPDATE TableEvenement0 SET match_event_id = ?, equipe_event_id = ?, joueur_event_ref = ?, code = ?, souscode = ?, chrono = ?, noSequence = ? WHERE event_id = ?'
+api/sync/event.php 215 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id, joueur_event_ref, code, souscode, chrono, noSequence) VALUES (?, ?, ?, ?, ?, ?, ?)' )
+api/upsertEvenements.php 378 DELETE FROM TableEvenement0 WHERE event_id = ?')
+api/upsertEvenements.php 583 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id, joueur_event_ref, chrono, code, souscode, noSequence) VALUES (?, ?, ?, ?, ?, ?, ?)' )
+api/upsertEvenements.php 670 INSERT INTO TableEvenement0 (event_id, match_event_id, equipe_event_id, joueur_event_ref, chrono, code, souscode, noSequence) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON
+db/2026-12-06_catalogue_penalites_legacy.sql 125 INSERT INTO EventTypeDetail (`Code`,`Subcode`,`SportID`,`Description`', COALESCE(@catalogue_colonnes,''),') SELECT 4, c.Subcode, @catalogue_sport, c.Description
+db/2026-12-06_catalogue_penalites_legacy_verification.sql 82 SELECT d.* FROM EventTypeDetail d LEFT JOIN tmp_catalogue_penalites_legacy c ON c.Subcode=d.Subcode WHERE d.Code=4 AND c.Subcode IS NULL
+intranet/scriptsintranet/getGenerique.php 26 SELECT * FROM $table WHERE 1")or die(mysql_error())
+intranet/scriptsintranet/setGenerique.php 42 INSERT INTO $table ("
+intranet/scriptsintranet/setGenerique.php 66 UPDATE $table SET "
+scriptserveur/abonneJoueurDansLigue.php 124 UPDATE TableEvenement0 SET chrono = {$Event['tempChrono']} WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/changeJoueurDeLigue.php 122 UPDATE TableEvenement0 SET chrono = {$Event['tempChrono']} WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/elimineDoublons.php 26 SELECT * FROM TableEvenement0 WHERE code = 0 AND chrono>='{$heureLimite}' order by chrono ASC ")
+scriptserveur/elimineDoublons.php 78 DELETE FROM TableEvenement0 WHERE event_id='{$val}' ")
+scriptserveur/JoueurDeEquipeALigue.php 103 UPDATE TableEvenement0 SET chrono = {$Event['tempChrono']} WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/normaliseChrono.php 105 SELECT * FROM TableEvenement0") //WHERE (equipe_event_id = 5 or equipe_event_id =6 or equipe_event_id =10) and tempChrono>10000") or die(mysql_error())
+scriptserveur/normaliseChrono.php 118 UPDATE TableEvenement0 SET tempChrono = $Event['chrono'] WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/normaliseChrono.php 121 UPDATE TableEvenement0 SET chrono = {$Event['tempChrono']} WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/normalisePJ.php 123 UPDATE TableEvenement0 SET tempChrono = $Event['chrono'] WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/normalisePJ.php 126 UPDATE TableEvenement0 SET chrono = {$Event['tempChrono']} WHERE event_id = {$Event['event_id']}") // or die(mysql_error())
+scriptserveur/normaliseReferenceVideos.php 56 SELECT * FROM TableEvenement0 INNER JOIN TableMatch on (TableEvenement0.match_event_id=TableMatch.matchIdRef) where (match_id='{$Video['nomMatch']}') AND chrono
+scriptserveur/normaliseReferenceVideos.php 104 SELECT * FROM TableEvenement0 INNER JOIN TableMatch on (TableEvenement0.match_event_id=TableMatch.matchIdRef) where match_id='{$Video['nomMatch']}' AND chrono<(
+scriptserveur/normaliseUniteSpeciale.php 51 UPDATE TableEvenement0 SET souscode={$rang['souscode']} WHERE chrono = '{$rang['chrono']}' AND code=1 ") or die(mysql_error())
+scriptsphp/actualiseMatchs.php 267 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$nomEq[$Ine]}' AND code=3 GROUP BY match_event_id") or die(mysql_error())
+scriptsphp/actualiseMatchs.php 378 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=10 AND souscode=10") or die(mysql_error())
+scriptsphp/actualiseMatchs.php 388 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysql_error())
+scriptsphp/actualiseMatchs.php 395 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysql_error())
+scriptsphp/actualiseMatchs.php 422 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=2 AND souscode=1") or die(mysql_error())
+scriptsphp/calculeMatch.php 193 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$nomEq[$Ine]}' GROUP BY match_event_id") or die(mysqli_error($conn))
+scriptsphp/calculeMatch.php 305 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=10 AND souscode=10") or die(mysqli_error($conn))
+scriptsphp/calculeMatch.php 315 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysqli_error($conn))
+scriptsphp/calculeMatch.php 322 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysqli_error($conn))
+scriptsphp/calculeMatch.php 342 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=2 AND souscode=1") or die(mysqli_error($conn))
+scriptsphp/calculeMatch2.php 177 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$nomEq[$Ine]}' GROUP BY match_event_id") or die(mysqli_error($connCM))
+scriptsphp/calculeMatch2.php 294 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=10 AND souscode=10") or die(mysqli_error($connCM))
+scriptsphp/calculeMatch2.php 304 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysqli_error($connCM))
+scriptsphp/calculeMatch2.php 311 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysqli_error($connCM))
+scriptsphp/calculeMatch2.php 331 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=2 AND souscode=1") or die(mysqli_error($connCM))
+scriptsphp/calculeUnMatch.old.php 62 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=10 AND souscode=10") or die(mysqli_error($connC1M))
+scriptsphp/calculeUnMatch.old.php 70 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysqli_error($connC1M))
+scriptsphp/calculeUnMatch.old.php 76 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysqli_error($connC1M))
+scriptsphp/calculeUnMatch.old.php 90 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=2 AND souscode=1") or die(mysqli_error($connC1M))
+scriptsphp/calculeUnMatch.php 112 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=10 AND souscode=10") or die(mysqli_error($conn))
+scriptsphp/calculeUnMatch.php 119 SELECT TableEvenement0.*,EventType.GameValue FROM TableEvenement0 JOIN EventType ON (TableEvenement0.code=EventType.Code) WHERE match_event_id = '{$matchIdRef}'
+scriptsphp/calculeUnMatch.php 128 SELECT TableEvenement0.*,EventType.GameValue FROM TableEvenement0 JOIN EventType ON (TableEvenement0.code=EventType.Code) WHERE match_event_id = '{$matchIdRef}'
+scriptsphp/calculeUnMatch.php 151 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchIdRef}' AND code=2 AND souscode=1") or die(mysqli_error($conn))
+scriptsphp/customCalculPoints.php 70 SELECT * FROM TableMatch INNER JOIN( SELECT match_event_id,code,souscode FROM TableEvenement0 WHERE code=11 OR code =10 ORDER BY match_event_id, code DESC, sous
+scriptsphp/customCalculPoints.php 91 SELECT * FROM TableEvenement0 WHERE (code=11 OR code =10 OR code =0 OR code =4) AND match_event_id = '{$rangeeMatch['match_event_id']}' ORDER BY chrono ASC, cod
+scriptsphp/customCalculPoints.php 188 SELECT * FROM TableMatch INNER JOIN( SELECT match_event_id,code,souscode FROM TableEvenement0 WHERE code=11 OR code =10 ORDER BY match_event_id, code DESC, sous
+scriptsphp/customCalculPoints.php 228 SELECT * FROM TableMatch INNER JOIN( SELECT match_event_id,code,souscode FROM TableEvenement0 WHERE code=11 OR code =10 ORDER BY match_event_id, code DESC, sous
+scriptsphp/fusionne.php 162 UPDATE TableEvenement0 SET joueur_event_ref='{$joueurAId}' WHERE joueur_event_ref='{$joueurBId}'")
+scriptsphp/get3etoiles.php 83 SELECT TableMatch.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatch.matchIdRef=TableEvenement0.match_event_i
+scriptsphp/get3etoiles.php 99 SELECT TableJoueur.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatch.matchIdRef=TableEvenement0.match_event_
+scriptsphp/getEvaluation.php 14 SELECT * FROM $table WHERE 1")or die(mysqli_error($conn))
+scriptsphp/getEvaluation.php 20 SELECT * FROM $table WHERE $ou")or die(mysqli_error($conn))
+scriptsphp/getGenerique.php 14 SELECT * FROM $table WHERE 1")or die(mysqli_error($conn))
+scriptsphp/getGenerique.php 20 SELECT * FROM $table WHERE $ou"
+scriptsphp/getVideoEtContexte.php 177 SELECT TableEvenement0.*,TableJoueur.* FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur.joueur_id) WHERE match_event_id = 
+scriptsphp/getVideos.php 24 SELECT * from TableEvenement0 INNER JOIN Video on (TableEvenement0.event_id=Video.reference) where (code=0 or code=5) AND joueur_event_ref={$joueurId} order by 
+scriptsphp/getVideosParBut.php 44 SELECT * FROM Video JOIN TableMatch ON (Video.nomMatch = TableMatch.matchIdRef) JOIN TableEvenement0 ON (Video.reference=TableEvenement0.event_id) WHERE ligueRe
+scriptsphp/getVideosParBut.php 104 SELECT * FROM Video JOIN TableMatch ON (Video.nomMatch = TableMatch.matchIdRef) JOIN TableEvenement0 ON (Video.reference=TableEvenement0.event_id) WHERE ligueRe
+scriptsphp/getVideosParBut.php 172 SELECT * FROM Video JOIN TableMatch ON (Video.nomMatch = TableMatch.matchIdRef) JOIN TableEvenement0 ON (Video.reference=TableEvenement0.event_id) WHERE ligueRe
+scriptsphp/joueursDansLigueMeneurs.php 193 SELECT TableEvenement0.*, abonJoueurEquipe.*,abonEquipeLigue.ligueId, TableEquipe.nom_equipe,TableEquipe.ficId, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur 
+scriptsphp/joueursDansLigueMeneurs.php 242 SELECT TableEvenement0.*, TableJoueur.NomJoueur,TableJoueur.joueur_id,TableJoueur.ficIdPortrait, TableJoueur.NumeroJoueur FROM TableEvenement0 LEFT JOIN TableJo
+scriptsphp/matchsDsSaison.php 168 SELECT TableEquipe.*, Ligue.*, TableMatch.*,TableEvenement0.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatc
+scriptsphp/matchsDsSaison.php 183 SELECT TableJoueur.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatch.matchIdRef=TableEvenement0.match_event_
+scriptsphp/matchsDsSaison.php 325 SELECT TableMatch.*,TableEvenement0.* FROM TableMatch JOIN TableEvenement0 ON TableMatch.matchIdRef=TableEvenement0.match_event_id WHERE TableEvenement0.code='3
+scriptsphp/matchsDsSaisonLight.php 162 SELECT TableEquipe.*, Ligue.*, TableMatch.*,TableEvenement0.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatc
+scriptsphp/monreste.php 33 select * from `$table`".($key?" WHERE id=$key":'')
+scriptsphp/monreste.php 35 update `$table` set $set where id=$key"
+scriptsphp/monreste.php 37 insert into `$table` set $set"
+scriptsphp/setCalendrier.php 33 UPDATE $table SET "
+scriptsphp/setCalendrier.php 51 DELETE FROM $table "
+scriptsphp/setCalendrier.php 64 UPDATE $table SET "
+scriptsphp/setCalendrier.php 79 INSERT INTO $table ("
+scriptsphp/setGenerique.php 70 INSERT INTO $table ("
+scriptsphp/setGenerique.php 92 UPDATE $table SET "
+scriptsphp/setGenerique.php 110 DELETE FROM $table "
+scriptsphp/setGenerique.php 123 UPDATE $table SET "
+scriptsphp/setGenerique.php 138 INSERT INTO $table ("
+scriptsphp/statsJoueur2JSON.php 103 SELECT TableMatch.*, TableEvenement0.*, TableEquipe.* FROM TableEvenement0 JOIN TableMatch ON (TableMatch.matchIdRef=TableEvenement0.match_event_id) JOIN TableE
+scriptsphp/statsMatch.php 45 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur FROM TableEvenement0 Left Join TableJoueur on (TableEvenement0.joueur_event_ref=TableJ
+scriptsphp/statsMatch.php 49 SELECT * FROM TableEvenement0 WHERE (equipe_event_id = '$equipeDomID' OR equipe_event_id = '$equipeVisID') AND code <9 AND match_event_id = '$matchId'")
+scriptsphp/updateEquipeMatch.php 134 UPDATE TableEvenement0 SET code = 15 WHERE match_event_id = ? AND equipe_event_id = ? AND code = 1"
+scriptsphp/updateEquipeMatch.php 150 UPDATE TableEvenement0 SET joueur_event_ref = ? WHERE match_event_id = ? AND equipe_event_id = ? AND code = 0"
+scriptsphp/updateEquipeMatch.php 166 UPDATE TableEvenement0 SET equipe_event_id = ? WHERE match_event_id = ? AND equipe_event_id = ?"
+stats2/classement2JSONPOST.php 156 SELECT * FROM TableMatch INNER JOIN( SELECT match_event_id,code,souscode FROM TableEvenement0 WHERE code=11 OR code =10 ORDER BY match_event_id, code DESC, sous
+stats2/classement2JSONPOST.php 170 SELECT * FROM TableMatch LEFT JOIN( SELECT match_event_id, MAX(souscode) AS sc10 FROM TableEvenement0 WHERE code =10 GROUP BY match_event_id ) AS s1 ON (TableMa
+stats2/classement2JSONPOST.php 199 SELECT * FROM TableMatch INNER JOIN( SELECT match_event_id,code,souscode FROM TableEvenement0 WHERE code=11 OR code =10 ORDER BY match_event_id, code DESC, sous
+stats2/equipe2JSON.php 58 SELECT TableMatch.*, TableEvenement0.*, TableJoueur.* FROM TableEvenement0 JOIN TableMatch ON (TableMatch.matchIdRef=TableEvenement0.match_event_id) JOIN TableJ
+stats2/gardiens2JSON.php 93 SELECT TableMatch.*, TableEvenement0.joueur_event_ref, TableEvenement0.equipe_event_id , TableJoueur.NomJoueur, TableJoueur.NumeroJoueur, TEdom.nom_equipe AS NE
+stats2/joueursDansLigue2JSON.php 95 SELECT TableEvenement0.*, abonJoueurEquipe.*,abonEquipeLigue.ligueId, TableEquipe.nom_equipe,TableEquipe.ficId, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur 
+stats2/joueursDansLigue2JSON.php 142 SELECT TableEvenement0.*, TableJoueur.NomJoueur,TableJoueur.joueur_id,TableJoueur.ficIdPortrait, TableJoueur.NumeroJoueur FROM TableEvenement0 LEFT JOIN TableJo
+stats2/joueursDansLigueMeneurs.php 122 SELECT TableEvenement0.*, MAX(abJoEq.nom_equipe) as nom_eq, MAX(abJoEq.ficId) as fic_id, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur ,TableJoueur.ficIdPortr
+stats2/joueursDansLigueMeneurs.php 186 SELECT TableEvenement0.*, TableJoueur.NomJoueur,TableJoueur.joueur_id,TableJoueur.ficIdPortrait, TableJoueur.NumeroJoueur FROM TableEvenement0 LEFT JOIN TableJo
+stats2/listeMatchs2JSON.php 264 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$nomEq[$Ine]}' GROUP BY match_event_id") or die(mysql_error())
+stats2/listeMatchs2JSON.php 371 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=10 AND souscode=10") or die(mysql_error())
+stats2/listeMatchs2JSON.php 381 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysql_error())
+stats2/listeMatchs2JSON.php 388 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysql_error())
+stats2/listeMatchs2JSON.php 408 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=2 AND souscode=1") or die(mysql_error())
+stats2/listeMatchs2JSON.php 492 SELECT TableEquipe.*, Ligue.*, TableMatch.*,TableEvenement0.* FROM TableMatch JOIN Ligue ON TableMatch.ligueRef=Ligue.ID_Ligue JOIN TableEvenement0 ON TableMatc
+stats2/meneursDN.php 111 SELECT TableEvenement0.*, TableEquipe.nom_equipe,TableEquipe.ficId, TableEquipe.ligue_equipe_ref, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur,TableJoueur.Li
+stats2/meneursUnitesSpeciales.php 94 SELECT TableEvenement0.*, TableEquipe.nom_equipe,TableEquipe.ficId, TableEquipe.ligue_equipe_ref, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur,TableJoueur.Li
+stats2/setEquipeDansMatch.php 9 UPDATE TableEvenement0 SET equipe_event_id='{$eqId}' WHERE match_event_id='{$matchId}' AND equipe_event_id='{$ancienEqId}' ")
+stats2/setMAJBut.php 16 SELECT * FROM TableEvenement0 WHERE match_event_id='{$butMAJ->matchId}' AND code='0' ORDER BY chrono")
+stats2/setMAJBut.php 28 INSERT INTO TableEvenement0 (`match_event_id`, `equipe_event_id`, `joueur_event_ref`, `code`, `souscode`, `chrono`, `noSequence`) VALUES ('{$butMAJ->matchId}','
+stats2/setMAJBut.php 34 INSERT INTO TableEvenement0 (`match_event_id`, `equipe_event_id`, `joueur_event_ref`, `code`, `souscode`, `chrono`, `noSequence`) VALUES ('{$butMAJ->matchId}','
+stats2/setMAJBut.php 39 INSERT INTO TableEvenement0 (`match_event_id`, `equipe_event_id`, `joueur_event_ref`, `code`, `souscode`, `chrono`, `noSequence`) VALUES ('{$butMAJ->matchId}','
+stats2/setMAJBut.php 65 UPDATE TableEvenement0 SET joueur_event_ref='{$butMAJ->marqueurId}' ,souscode ='{$sc}' WHERE match_event_id='{$butMAJ->matchId}' AND code=0 AND chrono='{$tabBut
+stats2/setMAJBut.php 68 SELECT * FROM TableEvenement0 WHERE chrono='{$tabButs['chrono']}' AND match_event_id='{$butMAJ->matchId}' AND code='1'")
+stats2/setMAJBut.php 88 UPDATE TableEvenement0 SET joueur_event_ref='{$passeurs[$sPas]}' ,souscode ='{$sc}' WHERE event_id='{$tabPasses['event_id']}' LIMIT 1")
+stats2/setMAJBut.php 91 UPDATE TableEvenement0 SET code=15 WHERE event_id='{$tabPasses['event_id']}' LIMIT 1")
+stats2/setMAJBut.php 98 INSERT INTO TableEvenement0 (match_event_id,equipe_event_id,joueur_event_ref,code, souscode,chrono,noSequence) VALUES ('{$butMAJ->matchId}', '{$butMAJ->equipeId
+stats2/setMAJBut.php 104 UPDATE TableEvenement0 SET code ='15' WHERE match_event_id='{$butMAJ->matchId}' AND code=0 AND chrono='{$tabButs['chrono']}'")
+stats2/setMAJBut.php 107 DELETE FROM TableEvenement0 WHERE match_event_id='{$butMAJ->matchId}' // AND (code=0 OR code=1) // AND chrono='{$tabButs['chrono']}' // ")
+stats2/setMAJClip.php 55 UPDATE TableEvenement0 SET joueur_event_ref='{$butMAJ->marqueurId}' ,souscode ='{$sc}' WHERE match_event_id='{$butMAJ->matchId}' // AND code=0 AND chrono='{$tab
+stats2/setMAJFus.php 16 SELECT * FROM TableEvenement0 WHERE match_event_id='{$fusMAJ->matchId}' AND code='2' ORDER BY chrono")
+stats2/setMAJFus.php 27 INSERT INTO TableEvenement0 (`match_event_id`, `equipe_event_id`, `joueur_event_ref`, `code`, `souscode`, `chrono`, `noSequence`) VALUES ('{$fusMAJ->matchId}','
+stats2/setMAJFus.php 44 UPDATE TableEvenement0 SET joueur_event_ref='{$fusMAJ->marqueurId}', souscode = '{$fusMAJ}' -> reussiManque WHERE match_event_id='{$fusMAJ->matchId}' AND code=2
+stats2/setMAJPun.php 16 SELECT * FROM TableEvenement0 WHERE match_event_id='{$punMAJ->matchId}' AND code='4' ORDER BY chrono")
+stats2/setMAJPun.php 28 INSERT INTO TableEvenement0 (`match_event_id`, `equipe_event_id`, `joueur_event_ref`, `code`, `souscode`, `chrono`, `noSequence`) VALUES ('{$punMAJ->matchId}','
+stats2/setMAJPun.php 35 UPDATE TableEvenement0 SET joueur_event_ref='{$punMAJ->joueurId}',souscode='{$punMAJ->motifId}' WHERE match_event_id='{$punMAJ->matchId}' AND code=4 AND chrono=
+stats2/setMAJPun.php 40 DELETE FROM TableEvenement0 WHERE match_event_id='{$punMAJ->matchId}' AND code=4 AND chrono='{$punMAJ->chrono}' ")
+stats2/sommaire2JSON.php 317 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableEquipe.nom_equipe FROM TableEvenement0 LEFT JOIN TableJoueur ON (TableJoueur.joueur_id=TableEvenement0.jou
+stats2/sommaire2JSON.php 428 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchID}' AND code = 11 ORDER BY souscode ASC") or die(mysqli_error($conn))
+stats2/sommaire2JSON.php 469 SELECT TableEvenement0.*, Video.*, TableJoueur.*,TableEquipe.* FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur.joueur_id)
+stats2/stats2JSON.php 70 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '$equipeID' AND code <9 AND match_event_id = '$matchId'") or die(mysqli_error($conn)."SELECT * FROM TableE
+stats2/stats2JSON.php 71 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '$equipeID' AND code <9 AND match_event_id = '$matchId'")
+stats2/statsequipes.php 116 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '$equipeID'") or die(mysql_error())
+stats2/statsequipes.php 235 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchID}' GROUP BY equipe_event_id") or die(mysql_error())
+stats2/statsequipes.php 258 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchID}' AND equipe_event_id= '{$Ieq}' AND code = '0'") or die(mysql_error())
+stats2/statsequipes.php 280 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$matchID}' AND equipe_event_id= '{$Ieq}'") or die(mysql_error())
+stats2/statsJoueur2JSON.php 210 SELECT TableMatch.*, TableEvenement0.*, TableEquipe.* FROM TableEvenement0 JOIN TableMatch ON (TableMatch.matchIdRef=TableEvenement0.match_event_id) JOIN TableE
+stats2/unitesSpeciales2JSON.php 74 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur
+stats2/unitesSpeciales2JSON.php 99 SELECT TableMatch.*, TableEvenement0.equipe_event_id ,TableEvenement0.code, TableEvenement0.souscode FROM {$tableMatch} JOIN TableEvenement0 ON (TableMatch.matc
+statsJoueur2JSON_old.php 173 SELECT * FROM TableEvenement0 WHERE joueur_event_ref ='$joueurId' AND chrono>=(UNIX_TIMESTAMP('$pm')*1000) AND chrono<=(UNIX_TIMESTAMP('$dm')*1000) AND equipe_e
+syncboard/scriptsSB/infoMatch2SB.php 126 SELECT * FROM TableEvenement0 WHERE match_event_id='{$equipeVis['matchIdRef']}' ORDER BY code, souscode ASC") or die(mysql_error())
+syncboard/scriptsSB/syncMatchsSB.php 84 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['but']['chrono']}' AND match_event_id='{$leMatch[$IJ]['but']['match_id']}'"
+syncboard/scriptsSB/syncMatchsSB.php 89 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncboard/scriptsSB/syncMatchsSB.php 90 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncboard/scriptsSB/syncMatchsSB.php 91 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncboard/scriptsSB/syncMatchsSB.php 102 SELECT * FROM {$tableEvent} WHERE match_event_id='{$leMatch[$IJ]['but']['match_id']}' AND code=0 AND equipe_event_id='{$leMatch[$IJ]['but']['eqId']}'"
+syncboard/scriptsSB/syncMatchsSB.php 127 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['punition']['chrono']}' AND match_event_id='{$leMatch[$IJ]['punition']['match_id']}'"
+syncboard/scriptsSB/syncMatchsSB.php 131 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['punition']['match_id']}','{$leMatch[$
+syncboard/scriptsSB/syncMatchsSB.php 165 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['fusillade']['chrono']}' AND match_event_id='{$leMatch[$IJ]['fusillade']['match_id']}'"
+syncboard/scriptsSB/syncMatchsSB.php 169 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['fusillade']['match_id']}','{$leMatch[
+syncboard/scriptsSB/syncMatchsSB.php 187 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['periode']['chrono']}' AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncboard/scriptsSB/syncMatchsSB.php 191 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['periode']['match_id']}',0,0,'{$leMatc
+syncboard/scriptsSB/syncMatchsSB.php 208 DELETE FROM {$tableEvent} WHERE chrono=$leMatch[$IJ]['debutMatch']['chrono'] AND match_event_id='{$leMatch[$IJ]['debutMatch']['match_id']}'"
+syncboard/scriptsSB/syncMatchsSB.php 214 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncboard/scriptsSB/syncMatchsSB.php 215 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncboard/scriptsSB/syncMatchsSB.php 216 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}'," . $code1
+syncboard/scriptsSB/syncMatchsSB.php 225 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncboard/scriptsSB/syncMatchsSB.php 230 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncboard/scriptsSB/syncMatchsSB.php 235 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncboard/scriptsSB/syncMatchsSB.php 259 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['finMatch']['match_id']}', 0,0,'{$leMa
+syncboard/scriptsSB/syncMatchsSB.php 313 SELECT * FROM {$tableEvent} WHERE event_id>{$vRef[0]} ORDER BY event_id DESC"
+syncboard/scriptsSB/syncMatchsSB.php 318 SELECT * FROM {$tableEvent} WHERE event_id<>{$vFin['event_id']} AND match_event_id='{$vFin['match_event_id']}' AND equipe_event_id='{$vFin['equipe_event_id']}' 
+syncboard/scriptsSB/syncMatchsSB.php 335 DELETE FROM {$tableEvent} WHERE event_id={$vCheck['event_id']} "
+syncMatchs.php 33 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono,souscode, match_event_id) VALUES ('{$intJoueur}', '{$intEquipe}', '{$intEvent}', '{$l
+syncMatchs.php 35 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncscript/dechargeMatchs.php.old 66 DELETE FROM TableEvenement0 WHERE chrono='{$leMatch[$IJ]['but']['chrono']}' AND match_event_id='{$leMatch[$IJ]['but']['match_id']}'"
+syncscript/dechargeMatchs.php.old 71 SELECT * FROM TableEvenement0 WHERE match_event_id='{$leMatch[$IJ]['but']['match_id']}' AND code=0 AND noSequence={$leMatch[$IJ]['but']['noseq']}"
+syncscript/dechargeMatchs.php.old 78 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$l
+syncscript/dechargeMatchs.php.old 79 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$l
+syncscript/dechargeMatchs.php.old 80 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$l
+syncscript/dechargeMatchs.php.old 101 SELECT * FROM TableEvenement0 WHERE match_event_id='{$leMatch[$IJ]['but']['match_id']}' AND code=0 AND equipe_event_id='{$leMatch[$IJ]['but']['eqId']}'"
+syncscript/dechargeMatchs.php.old 129 DELETE FROM TableEvenement0 WHERE chrono='{$leMatch[$IJ]['punition']['chrono']}' AND match_event_id='{$leMatch[$IJ]['punition']['match_id']}'"
+syncscript/dechargeMatchs.php.old 134 SELECT * FROM TableEvenement0 WHERE match_event_id='{$leMatch[$IJ]['punition']['match_id']}' AND code=4 AND noSequence={$leMatch[$IJ]['punition']['noseq']}"
+syncscript/dechargeMatchs.php.old 141 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$leMatch[$IJ]['punition']['match_id']}'
+syncscript/dechargeMatchs.php.old 197 DELETE FROM TableEvenement0 WHERE chrono='{$leMatch[$IJ]['fusillade']['chrono']}' AND match_event_id='{$leMatch[$IJ]['fusillade']['match_id']}'"
+syncscript/dechargeMatchs.php.old 202 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['fusillade']['match_id']}','{$leMatc
+syncscript/dechargeMatchs.php.old 224 DELETE FROM TableEvenement0 WHERE chrono='{$leMatch[$IJ]['periode']['chrono']}' AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncscript/dechargeMatchs.php.old 229 SELECT * FROM TableEvenement0 WHERE chrono='{$leMatch[$IJ]['periode']['chrono']}' AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncscript/dechargeMatchs.php.old 237 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['periode']['match_id']}',0,0,'{$leMa
+syncscript/dechargeMatchs.php.old 255 DELETE FROM TableEvenement0 WHERE chrono=$leMatch[$IJ]['debutMatch']['chrono'] AND match_event_id='{$leMatch[$IJ]['debutMatch']['match_id']}'"
+syncscript/dechargeMatchs.php.old 260 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=0 AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncscript/dechargeMatchs.php.old 269 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMat
+syncscript/dechargeMatchs.php.old 270 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMat
+syncscript/dechargeMatchs.php.old 271 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}'," . $cod
+syncscript/dechargeMatchs.php.old 280 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMat
+syncscript/dechargeMatchs.php.old 285 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMat
+syncscript/dechargeMatchs.php.old 290 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMat
+syncscript/dechargeMatchs.php.old 316 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=10 AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncscript/dechargeMatchs.php.old 322 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['finMatch']['match_id']}', 0,0,'{$le
+syncscript/dechargeMatchs.php.old 375 SELECT * FROM TableEvenement0 WHERE event_id>{$vRef[0]} ORDER BY event_id DESC"
+syncscript/dechargeMatchs.php.old 380 SELECT * FROM TableEvenement0 WHERE event_id<>{$vFin['event_id']} AND match_event_id='{$vFin['match_event_id']}' AND equipe_event_id='{$vFin['equipe_event_id']}
+syncscript/dechargeMatchs.php.old 397 DELETE FROM TableEvenement0 WHERE event_id={$vCheck['event_id']} "
+syncscript/dechargeMatchs_2.php 97 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 105 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=0 AND noSequence={$evenement['db_id']}"
+syncscript/dechargeMatchs_2.php 111 UPDATE TableEvenement0 SET match_event_id='{$evenement['match_id']}', equipe_event_id='{$evenement['eqId']}' , joueur_event_ref='{$evenement['m']}', code=0 , so
+syncscript/dechargeMatchs_2.php 120 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=1 AND chrono='{$chronoBut}'"
+syncscript/dechargeMatchs_2.php 121 UPDATE TableEvenement0 SET match_event_id='{$evenement['match_id']}', equipe_event_id='{$evenement['eqId']}' ,joueur_event_ref='{$evenement['m']}', code=1 , sou
+syncscript/dechargeMatchs_2.php 148 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 149 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 150 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 184 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=0 AND equipe_event_id='{$evenement['eqId']}'"
+syncscript/dechargeMatchs_2.php 218 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 232 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 377 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 382 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=70 AND equipe_event_id='{$evenement['eqId']}' AND noSequence={$evenement[
+syncscript/dechargeMatchs_2.php 390 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 436 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 441 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqId']}','{
+syncscript/dechargeMatchs_2.php 460 UPDATE TableEvenement0 SET code=15 WHERE event_id ={$evenement['eventId']}") or die(mysqli_error($conn)." sur erreur update remove")
+syncscript/dechargeMatchs_2.php 554 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 559 SELECT * FROM TableEvenement0 WHERE event_id='{$evenement['db_id']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 574 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}',0,0,'{$evenement['chrono'
+syncscript/dechargeMatchs_2.php 611 DELETE FROM TableEvenement0 WHERE chrono=$evenement['chrono'] AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 616 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=0 AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 636 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND equipe_event_id='{$evenement['eqDom']}' AND code=3 AND souscode=0 "
+syncscript/dechargeMatchs_2.php 641 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND equipe_event_id='{$evenement['eqVis']}' AND code=3 AND souscode=0 "
+syncscript/dechargeMatchs_2.php 646 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND equipe_event_id='{$evenement['eqVis']}' AND code=3 AND souscode=5 "
+syncscript/dechargeMatchs_2.php 651 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND equipe_event_id='{$evenement['eqDom']}' AND code=3 AND souscode=5 "
+syncscript/dechargeMatchs_2.php 667 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqDom']}','
+syncscript/dechargeMatchs_2.php 668 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqVis']}','
+syncscript/dechargeMatchs_2.php 669 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}'," . $code1010 . " ,'{$eve
+syncscript/dechargeMatchs_2.php 689 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqDom']}','
+syncscript/dechargeMatchs_2.php 696 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqVis']}','
+syncscript/dechargeMatchs_2.php 702 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$alDef[$cDef]['eq']}','
+syncscript/dechargeMatchs_2.php 787 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=10 AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 793 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}', 0,0,'{$evenement['chrono
+syncscript/dechargeMatchs_2.php 866 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php 880 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php 958 SELECT * FROM TableEvenement0 WHERE event_id>{$vRef[0]} ORDER BY event_id DESC"
+syncscript/dechargeMatchs_2.php 963 SELECT * FROM TableEvenement0 WHERE event_id<>{$vFin['event_id']} AND match_event_id='{$vFin['match_event_id']}' AND equipe_event_id='{$vFin['equipe_event_id']}
+syncscript/dechargeMatchs_2.php 980 DELETE FROM TableEvenement0 WHERE event_id={$vCheck['event_id']} "
+syncscript/dechargeMatchs_2.php~ 100 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 105 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=0 AND noSequence={$evenement['noseq']}"
+syncscript/dechargeMatchs_2.php~ 112 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php~ 113 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php~ 114 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php~ 135 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=0 AND equipe_event_id='{$evenement['eqId']}'"
+syncscript/dechargeMatchs_2.php~ 164 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 169 SELECT * FROM TableEvenement0 WHERE match_event_id='{$evenement['match_id']}' AND code=4 AND noSequence={$evenement['noseq']}"
+syncscript/dechargeMatchs_2.php~ 176 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code,noSequence) VALUES ('{$evenement['match_id']}','{$evenement['
+syncscript/dechargeMatchs_2.php~ 258 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 263 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqId']}','{
+syncscript/dechargeMatchs_2.php~ 336 DELETE FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 341 SELECT * FROM TableEvenement0 WHERE chrono='{$evenement['chrono']}' AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 349 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}',0,0,'{$evenement['chrono'
+syncscript/dechargeMatchs_2.php~ 373 DELETE FROM TableEvenement0 WHERE chrono=$evenement['chrono'] AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 378 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=0 AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 387 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqDom']}','
+syncscript/dechargeMatchs_2.php~ 388 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqVis']}','
+syncscript/dechargeMatchs_2.php~ 389 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}'," . $code1010 . " ,'{$eve
+syncscript/dechargeMatchs_2.php~ 398 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqDom']}','
+syncscript/dechargeMatchs_2.php~ 403 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['eqVis']}','
+syncscript/dechargeMatchs_2.php~ 408 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}','{$evenement['alDef'][$cD
+syncscript/dechargeMatchs_2.php~ 488 SELECT * FROM TableEvenement0 WHERE code =10 AND souscode=10 AND match_event_id='{$evenement['match_id']}'"
+syncscript/dechargeMatchs_2.php~ 494 INSERT INTO TableEvenement0 (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$evenement['match_id']}', 0,0,'{$evenement['chrono
+syncscript/dechargeMatchs_2.php~ 570 SELECT * FROM TableEvenement0 WHERE event_id>{$vRef[0]} ORDER BY event_id DESC"
+syncscript/dechargeMatchs_2.php~ 575 SELECT * FROM TableEvenement0 WHERE event_id<>{$vFin['event_id']} AND match_event_id='{$vFin['match_event_id']}' AND equipe_event_id='{$vFin['equipe_event_id']}
+syncscript/dechargeMatchs_2.php~ 592 DELETE FROM TableEvenement0 WHERE event_id={$vCheck['event_id']} "
+syncscript/dechargeTransactions.php 27 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncscript/dechargeTransactions.php 83 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncscript/syncMatchs.php 29 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono,souscode, match_event_id) VALUES ('{$intJoueur}', '{$intEquipe}', '{$intEvent}', '{$l
+syncscript/syncMatchs.php 31 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncscript/syncMatchs2.php 71 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['but']['chrono']}' AND match_event_id='{$leMatch[$IJ]['but']['match_id']}'"
+syncscript/syncMatchs2.php 76 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncscript/syncMatchs2.php 77 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncscript/syncMatchs2.php 78 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['but']['match_id']}','{$leMatch[$IJ]['
+syncscript/syncMatchs2.php 101 SELECT * FROM {$tableEvent} WHERE match_event_id='{$leMatch[$IJ]['but']['match_id']}' AND code=0 AND equipe_event_id='{$leMatch[$IJ]['but']['eqId']}'"
+syncscript/syncMatchs2.php 126 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['punition']['chrono']}' AND match_event_id='{$leMatch[$IJ]['punition']['match_id']}'"
+syncscript/syncMatchs2.php 130 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['punition']['match_id']}','{$leMatch[$
+syncscript/syncMatchs2.php 146 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['fusillade']['chrono']}' AND match_event_id='{$leMatch[$IJ]['fusillade']['match_id']}'"
+syncscript/syncMatchs2.php 150 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['fusillade']['match_id']}','{$leMatch[
+syncscript/syncMatchs2.php 168 DELETE FROM {$tableEvent} WHERE chrono='{$leMatch[$IJ]['periode']['chrono']}' AND match_event_id='{$leMatch[$IJ]['periode']['match_id']}'"
+syncscript/syncMatchs2.php 172 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['periode']['match_id']}',0,0,'{$leMatc
+syncscript/syncMatchs2.php 189 DELETE FROM {$tableEvent} WHERE chrono=$leMatch[$IJ]['debutMatch']['chrono'] AND match_event_id='{$leMatch[$IJ]['debutMatch']['match_id']}'"
+syncscript/syncMatchs2.php 195 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncscript/syncMatchs2.php 196 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncscript/syncMatchs2.php 197 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}'," . $code1
+syncscript/syncMatchs2.php 206 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncscript/syncMatchs2.php 211 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncscript/syncMatchs2.php 216 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['debutMatch']['match_id']}','{$leMatch
+syncscript/syncMatchs2.php 240 INSERT INTO {$tableEvent} (match_event_id, equipe_event_id,joueur_event_ref,chrono,souscode,code) VALUES ('{$leMatch[$IJ]['finMatch']['match_id']}', 0,0,'{$leMa
+syncscript/syncMatchs2.php 296 SELECT * FROM {$tableEvent} WHERE event_id>{$vRef[0]} ORDER BY event_id DESC"
+syncscript/syncMatchs2.php 301 SELECT * FROM {$tableEvent} WHERE event_id<>{$vFin['event_id']} AND match_event_id='{$vFin['match_event_id']}' AND equipe_event_id='{$vFin['equipe_event_id']}' 
+syncscript/syncMatchs2.php 318 DELETE FROM {$tableEvent} WHERE event_id={$vCheck['event_id']} "
+syncscript/syncPushTempsCam.1.php 48 SELECT * FROM ( SELECT TableEvenement0.event_id, chrono,TableMatch.matchIdRef,TableMatch.eq_dom,TableMatch.eq_vis,TableMatch.ligueRef,TableMatch.match_id, Table
+syncscript/syncPushTempsCam.php 54 SELECT * FROM ( SELECT chrono,TableMatch.matchIdRef,TableMatch.eq_dom,TableMatch.eq_vis,TableMatch.ligueRef,TableMatch.match_id,TableMatch.arenaId,TableMatch.da
+syncscript/syncPushTempsCam.php.orig 50 SELECT * FROM ( SELECT chrono,TableMatch.matchIdRef,TableMatch.eq_dom,TableMatch.eq_vis,TableMatch.ligueRef,TableMatch.match_id,TableMatch.arenaId,TableMatch.da
+syncscript/syncTempsCam.1.php 34 SELECT * FROM ( SELECT TableEvenement0.event_id, chrono,TableMatch.matchIdRef,TableMatch.eq_dom,TableMatch.eq_vis,TableMatch.ligueRef,TableMatch.match_id, Table
+syncscript/syncTempsCam.php 30 SELECT * FROM ( SELECT TableEvenement0.event_id, chrono,TableMatch.matchIdRef,TableMatch.eq_dom,TableMatch.eq_vis,TableMatch.ligueRef,TableMatch.match_id, Table
+syncscript/syncTransacEquipe.php 28 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncscript/syncTransactions.php 51 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+syncTransactions.php 62 INSERT INTO {$tableEvent} (joueur_event_ref, equipe_event_id, code, chrono, match_event_id) //VALUES ( 'test Match2', 'testMatch2', 'testMatch2', 'testMatch2','
+test/actualiseMatchs.php 259 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$nomEq[$Ine]}' GROUP BY match_event_id") or die(mysql_error())
+test/actualiseMatchs.php 369 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=10 AND souscode=10") or die(mysql_error())
+test/actualiseMatchs.php 379 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eDom}'") or die(mysql_error())
+test/actualiseMatchs.php 386 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=0 AND equipe_event_id = '{$eVis}'") or die(mysql_error())
+test/actualiseMatchs.php 406 SELECT * FROM TableEvenement0 WHERE match_event_id = '{$aEnr[$Iae]}' AND code=2 AND souscode=1") or die(mysql_error())
+test/sql/publication_sportive_fixture.sql 12 INSERT INTO TableEvenement0 VALUES (1,'ref',71,101,1796260000001,0,49,1),(2,'ref',71,102,1796260000001,1,49,1),(3,'ref',83,101,1796260000002,4,9,2)
+test/tequipe2JSON.php 86 SELECT * FROM TableEvenement0 WHERE equipe_event_id = '{$getEquipe}' AND match_event_id = '{$lesMatchs[$Im]}'") $resultEvent = mysql_query("SELECT TableEvenemen
+test/tequipe2JSON.php 88 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur
+test/tgardiens2JSON.php 172 SELECT TableEvenement0.*, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur FROM TableEvenement0 JOIN TableJoueur ON (TableEvenement0.joueur_event_ref=TableJoueur
+test/tgardiens2JSON.php 179 SELECT TableMatch.*, TableEvenement0.joueur_event_ref, TableEvenement0.equipe_event_id FROM {$tableMatch} JOIN TableEvenement0 ON (TableMatch.matchIdRef=TableEv
+test/tjoueursDansLigue2JSON.php 159 SELECT TableEvenement0.*, TableEquipe.nom_equipe,TableEquipe.ficId, TableEquipe.ligue_equipe_ref, TableJoueur.NomJoueur, TableJoueur.NumeroJoueur,TableJoueur.Li
+test/unit/matchs_sportifs_fixture.php 38 INSERT INTO TableEvenement0 VALUES (1,'ref-distincte',0,49,'1796260000001',404,71,1), (2,'ref-distincte',1,0,'1796260000001',102,71,1), (3,'ref-distincte',3,5,'
+test/unit/penalites_officielles_sql_test.php 50 INSERT INTO TableEvenement0 (`' . implode('`,`', $colonnes) . '`) VALUES (' . implode(',', array_fill(0, count($colonnes), '?')) . ')')
+test/unit/penalites_officielles_sql_test.php 58 UPDATE TableEvenement0 SET publicationSportiveCle='$marqueurBut' WHERE event_id=1")
+test/unit/penalites_officielles_sql_test.php 69 SELECT * FROM TableEvenement0 WHERE event_id=' . (int)$operation['eventId'])->fetch_assoc()
+test/unit/penalites_officielles_sql_test.php 85 SELECT * FROM TableEvenement0 WHERE event_id=' . (int)$operation['eventId'])->fetch_assoc()
+test/unit/penalites_officielles_sql_test.php 107 INSERT INTO EventTypeDetail VALUES (4,$sc)")
+test/unit/penalites_officielles_sql_test.php 139 DELETE FROM EventTypeDetail WHERE Code=4 AND Subcode=10')
+test/unit/penalites_officielles_sql_test.php 150 DELETE FROM EventTypeDetail WHERE Code=4 AND Subcode=3')
+test/unit/penalites_officielles_sql_test.php 152 INSERT INTO EventTypeDetail VALUES (4,10),(4,3)')
+test/unit/penalites_officielles_sql_test.php 165 INSERT INTO TableEvenement0 (event_id,match_event_id,equipe_event_id,joueur_event_ref,chrono,code,souscode,noSequence) VALUES (?,'recette49',?,?,?,0,49,?)")
+test/unit/penalites_officielles_sql_test.php 177 SELECT * FROM TableEvenement0 WHERE event_id='.(int)$operation['eventId'])->fetch_assoc()
+test/unit/penalites_officielles_sql_test.php 197 SELECT * FROM TableEvenement0 WHERE event_id='.(int)$operation['eventId'])->fetch_assoc()
+test/unit/penalites_officielles_sql_test.php 204 INSERT INTO TableEvenement0 (chrono) VALUES (1796260000001)')
+test/unit/publication_sportive_sql_test.php 16 SELECT * FROM $table WHERE $pk=$id")->fetch_assoc()
+test/unit/publication_sportive_sql_test.php 94 UPDATE TableEvenement0 SET joueur_event_ref=101 WHERE event_id=1')
+test/unit/publication_sportive_sql_test.php 113 UPDATE TableEvenement0 SET joueur_event_ref=101 WHERE event_id=3')
+test/unit/publication_sportive_sql_test.php 148 INSERT INTO TableEvenement0 (event_id,match_event_id,equipe_event_id,joueur_event_ref,chrono,code,souscode,noSequence) VALUES ($reserve,'ref',71,103,17962600020

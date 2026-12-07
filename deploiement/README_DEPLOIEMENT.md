@@ -65,7 +65,8 @@ working tree clean
 
 # Flux 2 — Validation déploiement (simulation)
 
-Exécuter le pipeline complet sans upload.
+Afficher le parcours prévu localement, sans connexion réseau ni chargement des
+secrets. Cette simulation ne valide ni les identifiants FTPS ni la cible.
 
 Depuis n'importe où :
 
@@ -73,23 +74,8 @@ Depuis n'importe où :
 ~/siteweb/site-web/deploiement/deploy-prod.sh --dry-run
 ```
 
-Répondre :
-
-```
-oui
-```
-
-Attendus :
-
-```
-1/4 Transfert
-2/4 Smoke tests
-3/4 Rapport
-4/4 Historique
-DEPLOIEMENT TERMINE
-```
-
-Aucun upload réel.
+Le script termine sans confirmation, upload, smoke réseau, rapport distant ou
+écriture d'historique.
 
 ---
 
@@ -97,7 +83,10 @@ Aucun upload réel.
 
 Avant :
 
-Sauvegarder les fichiers sensibles.
+Sauvegarder les fichiers sensibles. Pour la publication sportive, effectuer
+l'installation SQL administrée et vérifier la sauvegarde/restauration **avant**
+de confirmer le transfert : voir la [procédure canonique](../base_documentaire/publication_sportive_migrations.md).
+La confirmation atteste ces prérequis ; le script FTPS ne peut pas les vérifier.
 
 Exécuter :
 

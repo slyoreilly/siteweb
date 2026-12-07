@@ -1,0 +1,532 @@
+{
+  "a47ee66": [
+    {
+      "fichier": "api/upsertEvenements.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 583,
+          "forme": "("
+        },
+        {
+          "ligne": 670,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "api/sync/event.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 215,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "stats2/setMAJBut.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 28,
+          "forme": "("
+        },
+        {
+          "ligne": 34,
+          "forme": "("
+        },
+        {
+          "ligne": 39,
+          "forme": "("
+        },
+        {
+          "ligne": 98,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "stats2/setMAJPun.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 28,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "scriptsphp/getGenerique.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    },
+    {
+      "fichier": "scriptsphp/setGenerique.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    },
+    {
+      "fichier": "syncscript/dechargeMatchs_2.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 148,
+          "forme": "("
+        },
+        {
+          "ligne": 149,
+          "forme": "("
+        },
+        {
+          "ligne": 150,
+          "forme": "("
+        },
+        {
+          "ligne": 232,
+          "forme": "("
+        },
+        {
+          "ligne": 390,
+          "forme": "("
+        },
+        {
+          "ligne": 441,
+          "forme": "("
+        },
+        {
+          "ligne": 574,
+          "forme": "("
+        },
+        {
+          "ligne": 667,
+          "forme": "("
+        },
+        {
+          "ligne": 668,
+          "forme": "("
+        },
+        {
+          "ligne": 669,
+          "forme": "("
+        },
+        {
+          "ligne": 689,
+          "forme": "("
+        },
+        {
+          "ligne": 696,
+          "forme": "("
+        },
+        {
+          "ligne": 702,
+          "forme": "("
+        },
+        {
+          "ligne": 793,
+          "forme": "("
+        },
+        {
+          "ligne": 880,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "syncscript/syncMatchs2.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 76,
+          "forme": "("
+        },
+        {
+          "ligne": 77,
+          "forme": "("
+        },
+        {
+          "ligne": 78,
+          "forme": "("
+        },
+        {
+          "ligne": 130,
+          "forme": "("
+        },
+        {
+          "ligne": 150,
+          "forme": "("
+        },
+        {
+          "ligne": 172,
+          "forme": "("
+        },
+        {
+          "ligne": 195,
+          "forme": "("
+        },
+        {
+          "ligne": 196,
+          "forme": "("
+        },
+        {
+          "ligne": 197,
+          "forme": "("
+        },
+        {
+          "ligne": 206,
+          "forme": "("
+        },
+        {
+          "ligne": 211,
+          "forme": "("
+        },
+        {
+          "ligne": 216,
+          "forme": "("
+        },
+        {
+          "ligne": 240,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "syncboard/scriptsSB/syncMatchsSB.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 89,
+          "forme": "("
+        },
+        {
+          "ligne": 90,
+          "forme": "("
+        },
+        {
+          "ligne": 91,
+          "forme": "("
+        },
+        {
+          "ligne": 131,
+          "forme": "("
+        },
+        {
+          "ligne": 169,
+          "forme": "("
+        },
+        {
+          "ligne": 191,
+          "forme": "("
+        },
+        {
+          "ligne": 214,
+          "forme": "("
+        },
+        {
+          "ligne": 215,
+          "forme": "("
+        },
+        {
+          "ligne": 216,
+          "forme": "("
+        },
+        {
+          "ligne": 225,
+          "forme": "("
+        },
+        {
+          "ligne": 230,
+          "forme": "("
+        },
+        {
+          "ligne": 235,
+          "forme": "("
+        },
+        {
+          "ligne": 259,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "scriptserveur/elimineDoublons.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    }
+  ],
+  "ddfaf94": [
+    {
+      "fichier": "api/upsertEvenements.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 583,
+          "forme": "("
+        },
+        {
+          "ligne": 670,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "api/sync/event.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 215,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "stats2/setMAJBut.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 28,
+          "forme": "("
+        },
+        {
+          "ligne": 34,
+          "forme": "("
+        },
+        {
+          "ligne": 39,
+          "forme": "("
+        },
+        {
+          "ligne": 98,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "stats2/setMAJPun.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 28,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "scriptsphp/getGenerique.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    },
+    {
+      "fichier": "scriptsphp/setGenerique.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    },
+    {
+      "fichier": "syncscript/dechargeMatchs_2.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 148,
+          "forme": "("
+        },
+        {
+          "ligne": 149,
+          "forme": "("
+        },
+        {
+          "ligne": 150,
+          "forme": "("
+        },
+        {
+          "ligne": 232,
+          "forme": "("
+        },
+        {
+          "ligne": 390,
+          "forme": "("
+        },
+        {
+          "ligne": 441,
+          "forme": "("
+        },
+        {
+          "ligne": 574,
+          "forme": "("
+        },
+        {
+          "ligne": 667,
+          "forme": "("
+        },
+        {
+          "ligne": 668,
+          "forme": "("
+        },
+        {
+          "ligne": 669,
+          "forme": "("
+        },
+        {
+          "ligne": 689,
+          "forme": "("
+        },
+        {
+          "ligne": 696,
+          "forme": "("
+        },
+        {
+          "ligne": 702,
+          "forme": "("
+        },
+        {
+          "ligne": 793,
+          "forme": "("
+        },
+        {
+          "ligne": 880,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "syncscript/syncMatchs2.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 76,
+          "forme": "("
+        },
+        {
+          "ligne": 77,
+          "forme": "("
+        },
+        {
+          "ligne": 78,
+          "forme": "("
+        },
+        {
+          "ligne": 130,
+          "forme": "("
+        },
+        {
+          "ligne": 150,
+          "forme": "("
+        },
+        {
+          "ligne": 172,
+          "forme": "("
+        },
+        {
+          "ligne": 195,
+          "forme": "("
+        },
+        {
+          "ligne": 196,
+          "forme": "("
+        },
+        {
+          "ligne": 197,
+          "forme": "("
+        },
+        {
+          "ligne": 206,
+          "forme": "("
+        },
+        {
+          "ligne": 211,
+          "forme": "("
+        },
+        {
+          "ligne": 216,
+          "forme": "("
+        },
+        {
+          "ligne": 240,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "syncboard/scriptsSB/syncMatchsSB.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": [
+        {
+          "ligne": 89,
+          "forme": "("
+        },
+        {
+          "ligne": 90,
+          "forme": "("
+        },
+        {
+          "ligne": 91,
+          "forme": "("
+        },
+        {
+          "ligne": 131,
+          "forme": "("
+        },
+        {
+          "ligne": 169,
+          "forme": "("
+        },
+        {
+          "ligne": 191,
+          "forme": "("
+        },
+        {
+          "ligne": 214,
+          "forme": "("
+        },
+        {
+          "ligne": 215,
+          "forme": "("
+        },
+        {
+          "ligne": 216,
+          "forme": "("
+        },
+        {
+          "ligne": 225,
+          "forme": "("
+        },
+        {
+          "ligne": 230,
+          "forme": "("
+        },
+        {
+          "ligne": 235,
+          "forme": "("
+        },
+        {
+          "ligne": 259,
+          "forme": "("
+        }
+      ]
+    },
+    {
+      "fichier": "scriptserveur/elimineDoublons.php",
+      "present": true,
+      "identique_au_local": true,
+      "insertions": []
+    }
+  ]
+}

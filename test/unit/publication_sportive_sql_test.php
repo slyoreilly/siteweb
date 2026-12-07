@@ -127,7 +127,7 @@ $autreMatch=modification('hors-match',3,['joueur_event_ref'=>102]);
 $autreMatch['eventId']=9999;
 verifier(etats($moteur->publier(demande([$autreMatch])))['hors-match']==='intervention','Événement absent refusé sans création implicite');
 $ordre=array_reverse($ops[0],true);
-verifier(etats($moteur->publier(demande([$ordre])))['buteur']==='appliquee','Ordre des propriétés sans effet sur idempotence');
+verifier($moteur->publier(demande([$ordre]))['operations'][0]['motif']==='CIBLE_APPLIQUEE_MODIFIEE','Ancien reçu désormais divergent après corrections légitimes');
 $decision=modification('decision-invalide',3,['joueur_event_ref'=>103]); $decision['decision']='ne_pas_appliquer';
 verifier(etats($moteur->publier(demande([$decision])))['decision-invalide']==='intervention','Décision inconnue jamais appliquée');
 $gardienAvant=ligne('TableMatch',1);
@@ -149,4 +149,43 @@ $bd->query("INSERT INTO TableEvenement0 (event_id,match_event_id,equipe_event_id
 verifier(etats($moteur->publier(demande([$collision])))['collision-id']==='intervention','Capture identique sans marqueur jamais attribuée à la publication');
 verifier(ligne('TableEvenement0',$reserve)['publicationSportiveCle']===null,'Capture concurrente préservée');
 verifier(ligne('TableEvenement0',1)['captureOrigine']==='capture-benevole','Métadonnée de capture inconnue préservée');
+// Le rejeu constate l'état présent sans restaurer une ancienne vérité sportive.
+$bd->query("UPDATE TableEvenement0 SET code=1 WHERE event_id=$idPasse"); // Réactivation historique légitime.
+$avantPasse=ligne('TableEvenement0',$idPasse);
+$correctionPasse=modification('corriger-assistance',$r2['operations'][3]['cibleId'],['joueur_event_ref'=>103]);
+verifier(etats($moteur->publier(demande([$correctionPasse])))['corriger-assistance']==='appliquee','Assisteur corrigé sur le même identifiant');
+$id=$correctionPasse['eventId'];
+$attendu=ligne('TableEvenement0',$id);
+foreach (['event_id','match_event_id','chrono','noSequence','code','equipe_event_id','souscode','publicationSportiveCle'] as $champ) {
+    verifier($attendu[$champ]===$avantPasse[$champ],'Correction assistance préserve '.$champ);
+}
+$journalAvant=$bd->query("SELECT * FROM sync_publication_sportive WHERE cle='corriger-assistance'")->fetch_assoc();
+foreach (['joueur_event_ref'=>101,'equipe_event_id'=>83,'code'=>15,'souscode'=>0,'chrono'=>9,'noSequence'=>99,'match_event_id'=>'autre'] as $champ=>$valeur) {
+    $q=$bd->prepare("UPDATE TableEvenement0 SET `$champ`=? WHERE event_id=?");
+    $q->bind_param('si',$valeur,$id);$q->execute();
+    $divergent=ligne('TableEvenement0',$id);
+    $rejeu=$moteur->publier(demande([$correctionPasse]))['operations'][0];
+    verifier($rejeu['etat']==='intervention' && $rejeu['motif']==='CIBLE_APPLIQUEE_MODIFIEE','Divergence sportive détectée : '.$champ);
+    verifier(ligne('TableEvenement0',$id)===$divergent,'Écriture historique non écrasée : '.$champ);
+    $valeur=$attendu[$champ];$q->execute();
+}
+$bd->query("UPDATE TableEvenement0 SET captureOrigine='annotation-historique' WHERE event_id=$id");
+$ordre=array_reverse($correctionPasse,true);
+verifier($moteur->publier(demande([$ordre]))['operations'][0]['rejouee']===true,'Métadonnée indépendante et ordre JSON sans effet sur rejeu');
+$bd->query("DELETE FROM TableEvenement0 WHERE event_id=$id");
+$supprime=$moteur->publier(demande([$correctionPasse]))['operations'][0];
+verifier($supprime['etat']==='intervention' && $supprime['motif']==='CIBLE_APPLIQUEE_SUPPRIMEE','Cible corrigée supprimée détectée');
+verifier($bd->query("SELECT COUNT(*) FROM TableEvenement0 WHERE event_id=$id")->fetch_row()[0]==0,'Cible corrigée jamais recréée');
+verifier($journalAvant===$bd->query("SELECT * FROM sync_publication_sportive WHERE cle='corriger-assistance'")->fetch_assoc(),'Journal passé inchangé après divergences');
+$creation['cle']='creation-supprimee';$creation['conventionsNativesConfirmees']=true;
+$cree=$moteur->publier(demande([$creation]))['operations'][0];
+verifier($cree['etat']==='appliquee','Création pour rejeu après suppression');
+$id=$cree['cibleId'];$bd->query("DELETE FROM TableEvenement0 WHERE event_id=$id");
+verifier($moteur->publier(demande([$creation]))['operations'][0]['motif']==='CIBLE_APPLIQUEE_SUPPRIMEE','Création publiée supprimée détectée');
+verifier($bd->query("SELECT COUNT(*) FROM TableEvenement0 WHERE event_id=$id")->fetch_row()[0]==0,'Création publiée jamais réinsérée');
+verifier($moteur->publier(demande([$scoreSepare]))['operations'][0]['rejouee']===true,'Alignement ultérieur indépendant du score au rejeu');
+$bd->query('UPDATE TableMatch SET score_dom=9 WHERE match_id=1');
+verifier($moteur->publier(demande([$scoreSepare]))['operations'][0]['motif']==='CIBLE_APPLIQUEE_MODIFIEE','Score divergent détecté');
+verifier(ligne('TableMatch',1)['score_dom']==9,'Score historique conservé');
+verifier($videos===$bd->query('SELECT * FROM Video ORDER BY videoId')->fetch_all(MYSQLI_ASSOC),'Associations vidéo conservées après divergences');
 echo "$nombre vérifications publication sportive : OK\n";

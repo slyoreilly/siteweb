@@ -1,0 +1,257 @@
+CATALOGUE HISTORIQUE COMPLET DES PÉNALITÉS LEGACY
+État du code local examiné : 6 décembre 2026
+
+RÉSULTAT
+
+38 souscodes documentés sous Code=4 : 0 à 37 inclus.
+0 est la sentinelle « Non-défini », proposée par le formulaire de correction via
+le tableau motif ; ce n'est pas un motif de faute nommé. Les 37 motifs nommés
+sont exactement 1 à 37. Aucune correspondance au-delà de 37 n'a été retrouvée.
+« Inconnu » est un repli PHP, pas un souscode à créer.
+
+Le tableau JavaScript alloue 38 indices mais ne renseigne pas 21, 31, 34, 35,
+36. Ils ne sont pas libres : le switch PHP ET le formulaire de création les
+nomment explicitement. Il ne faut donc ni les supprimer ni les réaffecter.
+
+Les libellés FR d'insertion sont ceux communs aux deux switches PHP et au
+formulaire de création (1 à 37). Celui de 0 est copié de constantes.js.
+Les variantes présentes dans les autres sources sont conservées ci-dessous,
+sans correction orthographique ni renommage des entrées déjà en base.
+Le SQL n'introduit aucun nouveau code HQ ni projection HQ/Legacy.
+
+REGISTRE ET PÉRIMÈTRE
+
+Registre canonique consulté :
+C:\Donnees\source\repos\syncstats-system\AGENTS_REGISTRY.md
+Documents liés consultés : canonique/FRONTIERES_AUTORITE_AGENTS.md et
+PIPELINE_AGENT_ROLES.md du même dépôt.
+Le domaine Legacy appartient à agent-siteweb. Les écritures de ce mandat sont
+limitées aux trois livrables locaux du dépôt site-web. Les modèles voisins ont
+été lus pour comprendre les consommateurs, sans modification de ces dépôts.
+Aucune logique applicative modifiée, aucun accès distant ou SQL déployé,
+aucun commit, push, changement de branche ou déploiement.
+
+NOMENCLATURE (libellés exacts)
+
+Références abrégées A/J/F définies après la liste.
+Les libellés EN proviennent de J, à l'exception de 21,31,34,35,36 : les ressources
+Android values-en conservent elles-mêmes le texte français pour ces cinq cas.
+Ces textes sont repris tels quels ; aucune traduction anglaise n'est inventée.
+
+Couple | Libellé FR retenu | Libellé EN historique | Référence et variantes
+4/0  | Non-défini | Undefined | J:498-499 ; F:2685-2688
+4/1  | Accrocher | Hooking | A:379
+4/2  | Cingler | Slashing | A:381
+4/3  | Conduite anti-sportive | Unsportmanship misconduct | A:383
+4/4  | Donner de la bande | Boarding | A:385
+4/5  | Obstruction | Interference | A:387
+4/6  | Retarder le match | Delay of the game | A:389
+4/7  | Retenu | Holding | A:391 ; variante J : Avoir retenu
+4/8  | Rudesse | Roughing | A:393
+4/9  | S'être battu | Fighting | A:395 ; variante J : S'être battû
+4/10 | Trébucher | Tripping | A:397
+4/11 | Assaut | Assault | A:399
+4/12 | Bâton élevé | High-sticking | A:401
+4/13 | Coup de coude | Elbowing | A:403
+4/14 | Cracher | Spitting | A:405
+4/15 | Darder | Spearing | A:407
+4/16 | Donner du genou | Kneeing | A:409 ; variante J : Coup de genou
+4/17 | Double-échec | Cross-checking | A:411 ; variante J : Double échec
+4/18 | Instigateur | Start a fight | A:413
+4/19 | Mise en échec | Body checking | A:415
+4/20 | Pousser un joueur | Pushing | A:417
+4/21 | Six pouces | Six pouces | A:419 ; vide dans J
+4/22 | Tentative de blessure | Hurting attempt | A:421
+4/23 | Alignement en retard | Delay rosters | A:423
+4/24 | Balle extérieure | Ball outside | A:425
+4/25 | Bâton brisé | Broken stick | A:427
+4/26 | Bâton haut (sans contact) | Non-contact high-stick | A:429 ; variante J : Bâton haut sans contact
+4/27 | Changement illégal | Illegal changes | A:431
+4/28 | Chute obstrusive | Interference fall | A:433 ; variante J : Chute Obstrusive
+4/29 | Geler la balle | Ball freezing | A:435 ; variante J : Geler la ball
+4/30 | Lancer le bâton | Throw stick | A:437
+4/31 | Pied sur la balle | Pied sur la balle | A:439 ; vide dans J
+4/32 | Quitter banc des punitions | Leave penalty box | A:441
+4/33 | Pénalité majeure | Major Penalty | A:443
+4/34 | Grossière inconduite | Grossière inconduite | A:445 ; vide dans J
+4/35 | Pénalité de match | Pénalité de match | A:447 ; vide dans J
+4/36 | Mauvaise conduite | Mauvaise conduite | A:449 ; vide dans J
+4/37 | Inconduite de partie | Game misconduct | A:451
+
+RÉFÉRENCES DANS LE CODE ACTUEL
+
+A = C:\Donnees\source\repos\site-web\api\getMatchEnCours.php
+    lignes 353-462 : lecture code=4, motifId=souscode ; switch 1 à 37
+    lignes 377-453. Référence de chaque libellé dans la liste ci-dessus.
+P = C:\Donnees\source\repos\site-web\stats2\sommaire2JSON.php
+    lignes 338-414 : second switch, mêmes 37 libellés et mêmes codes.
+F = C:\Donnees\source\repos\site-web\zstats\match.html
+    lignes 2798-2807 : tableau complet de création ; valeur d'option a+1.
+    lignes 2685-2691 : correction, valeur d'option a, depuis window.motif.
+J = C:\Donnees\source\repos\site-web\scripts\constantes.js
+    lignes 487-571 : iMax=38 ; paires français/anglais, dont 0.
+
+Écriture confirmant que motifId est bien le souscode métier :
+C:\Donnees\source\repos\site-web\stats2\setMAJPun.php:28
+    INSERT TableEvenement0 code=4, souscode=motifId ; UPDATE ligne 35.
+
+Constantes et commentaires Android actuels corroborant les codes :
+C:\Donnees\source\repos\syncstatsref\syncstatsref\app\src\main\java\com\syncstats\syncstatslib\Punition.java
+    lignes 367-475 : Motif.getNom ; 34,35,36 commentés dans ce switch.
+    lignes 492-521 : liste active excluant 21,31,34,35,36 ; commentaires nommés.
+    Ces exclusions d'interface ne suppriment pas leur nomenclature historique.
+Copie également présente dans :
+C:\Donnees\source\repos\syncstatsref\syncstatsref\syncStatsLibrary\src\main\java\com\syncstats\syncstatslib\Punition.java
+Ressources textuelles :
+C:\Donnees\source\repos\syncstatsref\syncstatsref\syncStatsLibrary\src\main\res\values-en\strings.xml
+    lignes 238,248,251-253 : les cinq valeurs EN conservées en français.
+C:\Donnees\source\repos\syncstatsref\syncstatsref\syncStatsLibrary\src\main\res\values\strings.xml
+    lignes 233,243,246-248 : mêmes cinq libellés FR.
+
+CALCULS STATISTIQUES ET LIMITES MÉTIER
+
+C:\Donnees\source\repos\site-web\stats2\statsJoueur2JSON.php:92
+    COUNT(*) des événements code=4, par joueur et match (alias Pun),
+    renvoyé comme minPun ligne 133 ; ce n'est pas une durée documentée.
+    Le vieux switch minPun++ vers la ligne 250 est dans un bloc commenté.
+C:\Donnees\source\repos\site-web\stats2\equipe2JSON.php:112
+    case 4 : incrément minPun, sans distinction du motif.
+C:\Donnees\source\repos\site-web\stats2\classement2JSONPOST.php:187
+    COUNT(*) code=4 ; nbPun et attribution de points lignes 228-229.
+C:\Donnees\source\repos\site-web\stats2\unitesSpeciales2JSON.php:105
+    distingue code=4 des souscodes 40 à 59 de code=0 : ces derniers sont des
+    contextes de buts, pas des motifs de pénalité. Comptages lignes 119 et 135.
+C:\Donnees\source\repos\site-web\scriptsphp\customCalculPoints.php:164
+    cas code=4 : compte comme mineures les souscodes
+    2,3,4,11,12,13,14,15,16,17,18,19,20,21,22 ; comme majeures 33,34,35.
+    Cette règle particulière de points n'est ni une durée universelle ni un
+    catalogue exhaustif : elle ne permet pas de remplir GameValue/PlayerValue.
+
+En conséquence, le SQL n'attribue ni minutes, ni gravité, ni valeur sportive
+aux motifs ; GameValue/PlayerValue sont explicitement NULL si présents.
+Il refuse un schéma qui rend ces valeurs obligatoires non nulles.
+
+STRUCTURE ET VOCATION DES DEUX TABLES
+
+EventType est le type générique : Code, SportID, paramètres de ligue,
+nom JSON Name, ordre/activité, paramètres de calcul et de caméra selon les
+modèles consommateurs. EventTypeId est une clé technique. Subcode est lu par
+l'API Legacy comme valeur de repli ; il n'est pas la clé technique.
+EventTypeDetail est le catalogue des détails : EventTypeDetailId technique,
+Code, Subcode, Description JSON multilingue, SportID, GameValue/PlayerValue
+et métadonnées de création/mise à jour dans le modèle consommateur.
+La clé métier retenue pour un motif est (Code, Subcode, SportID).
+
+Preuves actuelles :
+C:\Donnees\source\repos\site-web\api\getEventType.php:114
+    lecture d'EventType filtrée par SportID lorsque fourni ; renvoi des champs
+    et dates de synchronisation lignes 125-131.
+C:\Donnees\source\repos\site-web\api\getEventTypeDetail.php:26
+    lecture de tous les détails ; dates converties en millisecondes.
+C:\Donnees\source\repos\site-web\api\upsertEvenements.php:416
+    résolution de Code/Subcode depuis EventTypeDetailId ; repli sur EventType
+    à la ligne 446. Les IDs techniques ne sont jamais des souscodes.
+C:\Donnees\source\repos\site-web\syncscript\syncPushTempsCam.2.php:184
+    jointure du type générique par Code pour CamActionTemplate ; créer un
+    EventType par motif risquerait de multiplier ces jointures.
+C:\Donnees\source\repos\site-web\api\lib\penalites_officielles.php:77
+    union des souscodes connus dans les deux tables pour code=4. La présence
+    dans une seule des deux suffit à ce contrôle, mais pas à l'interface des motifs.
+
+Modèles consommateurs lus, sans les confondre avec le DDL MySQL déployé :
+C:\Donnees\source\repos\syncstatsref\syncstatsref\app\src\main\kotlin\hockey\ref\data\EventType.kt:51
+C:\Donnees\source\repos\syncstatsref\syncstatsref\app\src\main\kotlin\hockey\ref\data\EventTypeDetail.kt:18
+C:\Donnees\source\repos\syncstatsref\syncstatsref\app\src\main\kotlin\hockey\ref\data\EventTypeRepository.kt:100
+    getAllMotifPunitions lit seulement les détails de Code=4.
+C:\Donnees\source\repos\syncstatsref\syncstatsref\app\src\main\kotlin\hockey\ref\adapters\MotifAdapter.kt:73
+    Description interprétée comme JSON, clé de langue fr/en.
+
+Les définitions SQL des fixtures locales ne contiennent que Code/Subcode :
+elles ne constituent pas le schéma réel. Le document
+C:\Donnees\source\repos\site-web\base_documentaire\base_de_donnees_syncstats.md:136
+mentionne EventType en MyISAM et EventTypeDetail en InnoDB ; c'est une preuve
+documentaire, pas une inspection de la base actuelle.
+
+Le DDL MySQL complet n'a pas été retrouvé dans les fichiers présents. C'est
+la seule raison de la consultation ciblée de l'historique Git (lecture seule) :
+liste historique des fichiers SQL et dumps syncsta1_900.sql et
+syncsta1_900(1).sql du commit c8542f4. Ils n'ont pas fourni de définition de ces
+deux tables. Aucune recherche historique n'a été nécessaire pour les libellés.
+Les colonnes, types, valeurs par défaut, contraintes et index actuels de
+production ne sont donc pas affirmés. Le script affiche information_schema
+et contrôle les colonnes nécessaires à son opération avant d'insérer.
+
+STRATÉGIE DE POPULATION
+
+1. Conserver toutes les lignes EventType telles quelles. Le type Code=4 existe
+   d'après votre résultat 4/1. Aucune nouvelle ligne générique n'est nécessaire.
+2. Exiger un seul SportID positif distinct parmi les EventType Code=4.
+   Le sport est repris de cette définition existante ; aucun numéro n'est
+   attribué au hockey sur une simple hypothèse. En cas d'absence, de plusieurs
+   sports ou de schéma incompatible : diagnostic et aucune insertion.
+3. Insérer dans EventTypeDetail les 38 lignes manquantes pour ce sport,
+   indépendamment des entrées génériques EventType. Un parent EventType 4/1
+   et un détail EventTypeDetail 4/1 ont des rôles distincts ; leur coexistence
+   n'est pas un doublon à supprimer. Ne pas insérer 37 nouveaux EventType.
+4. Ne jamais modifier les détails existants, même si leur libellé diffère ou est
+   vide. Les variantes/doublons antérieurs sont signalés par la vérification.
+5. Omettre l'ID AUTO_INCREMENT ; laisser les autres colonnes non ciblées à leur
+   valeur par défaut. Les métadonnées d'audit connues, si présentes, reçoivent
+   NOW() et « Catalogue Legacy ». Aucune clé SyncKey n'est fabriquée.
+6. LOCK TABLES protège l'anti-jointure et les imports concurrents sans imposer
+   de migration d'index. Aucun ALTER, UPDATE, DELETE applicatif ou REPLACE.
+   Un second passage ajoute zéro ligne. Un import interrompu est relançable.
+
+Les détails 21,31,34,35,36 figurent bien dans le formulaire web historique,
+même si la liste Android ancienne les exclut. La sentinelle 0 est également
+historique et sélectionnable dans la correction web. Leur inclusion peut les
+rendre visibles dans les interfaces actuelles qui listent tous les détails de
+Code=4 ; c'est la conséquence de compléter le catalogue demandé.
+
+MODE D'EXÉCUTION FUTURE DANS PHPMYADMIN (NON EXÉCUTÉ ICI)
+
+Sélectionnez la base voulue, puis importez le fichier de population complet
+UTF-8 dans une session dédiée, avec un compte autorisé pour SELECT, INSERT,
+CREATE TEMPORARY TABLES et LOCK TABLES. Le script n'utilise ni DELIMITER, ni
+procédure persistante, ni accès réseau, ni nom de base codé en dur.
+Ne poursuivez pas après une erreur SQL. LOCK TABLES peut valider implicitement
+une transaction antérieure ; le script ne promet pas de rollback MyISAM.
+Si la session reste ouverte après une erreur, exécutez UNLOCK TABLES ; avant de
+relancer le fichier complet. La fermeture de la session libère aussi les verrous.
+
+Le bilan doit afficher schema_compatible=1, nombre_sports_du_type_penalite=1,
+sport_detecte>0. Un diagnostic « AUCUNE INSERTION » n'est pas un succès de
+population. Si le sport est ambigu, les lignes EventType doivent être examinées
+pour décider du périmètre ; le script ne généralise pas ce catalogue à tous les
+sports ni ne recopie les paramètres d'un type arbitraire.
+
+Exécutez ensuite le fichier de vérification complet dans une autre session si
+vous le souhaitez : il recrée sa propre table temporaire, sans dépendre de la
+session de population. Les tableaux applicatifs sont lus uniquement.
+Attendus : 38 souscodes distincts présents une fois par sport ciblé ; la requête
+« manquants et doublons » est vide ; les cinq couples de recette sont visibles.
+Si aucun type Code=4 n'existe, les résultats croisés sont vides : ce n'est pas une
+validation, consultez le premier SELECT EventType et le bilan de population.
+Les divergences de libellés existants sont informatives et ne sont pas corrigées.
+Les détails d'autres sports et les souscodes hors 0..37 sont conservés.
+
+VÉRIFICATION LOCALE EFFECTUÉE
+
+- Exactement 38 couples distincts identiques dans les deux scripts SQL.
+- Concordance des 37 libellés FR entre les deux switches PHP et le formulaire.
+- JSON fr/en valide pour les 38 descriptions ; aucune traduction nouvelle.
+- Simulation SQLite en mémoire du coeur INSERT/LEFT JOIN : 37 ajouts lorsqu'un
+  détail existe déjà, puis 0 au second passage ; préservation d'un libellé
+  personnalisé, de ses valeurs sportives, d'un autre sport, d'un souscode 99
+  préexistant et du type générique. Aucun poids ajouté aux nouvelles lignes.
+
+Limite : cette simulation ne valide pas le parseur MySQL/MariaDB, ses verrous,
+les privilèges phpMyAdmin ou le DDL réel. Aucun moteur MySQL local n'a été utilisé,
+aucun script n'a été exécuté sur une base déployée. Le SQL vise MySQL 5.7+ /
+MariaDB 10.2+ ; la compatibilité du schéma est contrôlée à l'exécution future.
+
+FICHIERS PRODUITS
+
+C:\Donnees\source\repos\site-web\base_documentaire\catalogue_penalites_legacy_2026-12-06.txt
+C:\Donnees\source\repos\site-web\db\2026-12-06_catalogue_penalites_legacy.sql
+C:\Donnees\source\repos\site-web\db\2026-12-06_catalogue_penalites_legacy_verification.sql

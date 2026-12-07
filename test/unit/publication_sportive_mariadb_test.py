@@ -50,6 +50,7 @@ def main():
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_sportive_routes_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/penalites_officielles_sql_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/penalites_officielles_routes_test.php').stdout,end='',flush=True)
+        print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_generique_routes_test.php').stdout,end='',flush=True)
         for fichier in ['publication_lecture_test.php', 'publication_destinataire_test.php']:
             print(executer('docker','exec','-w','/projet',php,'php','-n','test/unit/'+fichier).stdout,end='',flush=True)
     finally:

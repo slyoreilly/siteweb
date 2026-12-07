@@ -1,0 +1,181 @@
+{
+  "version": {
+    "code": 0,
+    "sortie": "VERSION()\t@@sql_mode\t@@key_buffer_size\n10.6.25-MariaDB\tSTRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION\t134217728\n",
+    "erreur": ""
+  },
+  "parcours_avant": {
+    "code": 0,
+    "sortie": "event_id\tcode\tsouscode\tjoueur_event_ref\tvideoId\n1\t0\t0\t104\t10\n2\t1\t0\t102\tNULL\n3\t4\t2\t103\tNULL\ncode\tCOUNT(*)\n0\t1\n1\t1\n4\t1\nevent_id\tcode\tjoueur_event_ref\n1\t0\t104\n3\t4\t103\n",
+    "erreur": ""
+  },
+  "parcours_apres": {
+    "code": 0,
+    "sortie": "event_id\tcode\tsouscode\tjoueur_event_ref\tvideoId\n1\t0\t0\t104\t10\n2\t1\t0\t102\tNULL\n3\t4\t2\t103\tNULL\ncode\tCOUNT(*)\n0\t1\n1\t1\n4\t1\nevent_id\tcode\tjoueur_event_ref\n1\t0\t104\n3\t4\t103\n",
+    "erreur": ""
+  },
+  "insertion_positionnelle_avant": {
+    "code": 0,
+    "sortie": "",
+    "erreur": ""
+  },
+  "insertion_positionnelle_apres": {
+    "code": 1,
+    "sortie": "",
+    "erreur": "--------------\nINSERT INTO TableEvenement0 VALUES(20,'ref',71,101,120000,0,0,3)\n--------------\n\nERROR 1136 (21S01) at line 1: Column count doesn't match value count at row 1\n"
+  },
+  "json_champs": {
+    "code": 0,
+    "sortie": "event_id\tmatch_event_id\tequipe_event_id\tjoueur_event_ref\tchrono\tcode\tsouscode\tnoSequence\tpublicationSportiveCle\n1\tref\t71\t104\t100000\t0\t0\t1\tNULL\n",
+    "erreur": ""
+  },
+  "marqueur_upsert": {
+    "code": 0,
+    "sortie": "event_id\tpublicationSportiveCle\n1\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+    "erreur": ""
+  },
+  "journal_orphelin": {
+    "code": 0,
+    "sortie": "etat\tcibleId\tevent_id\nappliquee\t1\tNULL\n",
+    "erreur": ""
+  },
+  "rollback_mixte": {
+    "code": 0,
+    "sortie": "evenement_restant\n1\njournal_restant\n0\n",
+    "erreur": ""
+  },
+  "null_unique": {
+    "code": 0,
+    "sortie": "COUNT(*)\n2\n",
+    "erreur": ""
+  },
+  "catalogue": {
+    "code": 1,
+    "sortie": "TABLE_NAME\tCOLUMN_NAME\tCOLUMN_TYPE\tIS_NULLABLE\tCOLUMN_DEFAULT\tEXTRA\neventtype\tCode\tint(11)\tYES\tNULL\t\neventtype\tSubcode\tint(11)\tYES\tNULL\t\neventtype\tSportID\tint(11)\tYES\tNULL\t\neventtypedetail\tEventTypeDetailId\tint(11)\tNO\tNULL\tauto_increment\neventtypedetail\tCode\tint(11)\tYES\tNULL\t\neventtypedetail\tSubcode\tint(11)\tYES\tNULL\t\neventtypedetail\tSportID\tint(11)\tYES\tNULL\t\neventtypedetail\tDescription\ttext\tYES\tNULL\t\neventtypedetail\tGameValue\tfloat\tYES\tNULL\t\neventtypedetail\tPlayerValue\tfloat\tYES\tNULL\t\neventtypedetail\tCreatedAt\tdatetime\tYES\tNULL\t\neventtypedetail\tUpdatedAt\tdatetime\tYES\tNULL\t\neventtypedetail\tCreatedBy\tvarchar(64)\tYES\tNULL\t\neventtypedetail\tUpdatedBy\tvarchar(64)\tYES\tNULL\t\n",
+    "erreur": "--------------\nPREPARE catalogue_instruction FROM @catalogue_requete\n--------------\n\nERROR 1100 (HY000) at line 136: Table 'EventTypeDetail' was not locked with LOCK TABLES\n"
+  },
+  "catalogue_donnees": {
+    "code": 0,
+    "sortie": "nombre\tMIN(Subcode)\tMAX(Subcode)\tCOUNT(DISTINCT Subcode)\n38\t0\t37\t38\nSubcode\tDescription\n0\t{\"fr\":\"Non-défini\",\"en\":\"Undefined\"}\n1\t{\"fr\":\"Accrocher\",\"en\":\"Hooking\"}\n2\t{\"fr\":\"Cingler\",\"en\":\"Slashing\"}\n3\t{\"fr\":\"Conduite anti-sportive\",\"en\":\"Unsportmanship misconduct\"}\n4\t{\"fr\":\"Donner de la bande\",\"en\":\"Boarding\"}\n5\t{\"fr\":\"Obstruction\",\"en\":\"Interference\"}\n6\t{\"fr\":\"Retarder le match\",\"en\":\"Delay of the game\"}\n7\t{\"fr\":\"Retenu\",\"en\":\"Holding\"}\n8\t{\"fr\":\"Rudesse\",\"en\":\"Roughing\"}\n9\t{\"fr\":\"S'être battu\",\"en\":\"Fighting\"}\n10\t{\"fr\":\"Trébucher\",\"en\":\"Tripping\"}\n11\t{\"fr\":\"Assaut\",\"en\":\"Assault\"}\n12\t{\"fr\":\"Bâton élevé\",\"en\":\"High-sticking\"}\n13\t{\"fr\":\"Coup de coude\",\"en\":\"Elbowing\"}\n14\t{\"fr\":\"Cracher\",\"en\":\"Spitting\"}\n15\t{\"fr\":\"Darder\",\"en\":\"Spearing\"}\n16\t{\"fr\":\"Donner du genou\",\"en\":\"Kneeing\"}\n17\t{\"fr\":\"Double-échec\",\"en\":\"Cross-checking\"}\n18\t{\"fr\":\"Instigateur\",\"en\":\"Start a fight\"}\n19\t{\"fr\":\"Mise en échec\",\"en\":\"Body checking\"}\n20\t{\"fr\":\"Pousser un joueur\",\"en\":\"Pushing\"}\n21\t{\"fr\":\"Six pouces\",\"en\":\"Six pouces\"}\n22\t{\"fr\":\"Tentative de blessure\",\"en\":\"Hurting attempt\"}\n23\t{\"fr\":\"Alignement en retard\",\"en\":\"Delay rosters\"}\n24\t{\"fr\":\"Balle extérieure\",\"en\":\"Ball outside\"}\n25\t{\"fr\":\"Bâton brisé\",\"en\":\"Broken stick\"}\n26\t{\"fr\":\"Bâton haut (sans contact)\",\"en\":\"Non-contact high-stick\"}\n27\t{\"fr\":\"Changement illégal\",\"en\":\"Illegal changes\"}\n28\t{\"fr\":\"Chute obstrusive\",\"en\":\"Interference fall\"}\n29\t{\"fr\":\"Geler la balle\",\"en\":\"Ball freezing\"}\n30\t{\"fr\":\"Lancer le bâton\",\"en\":\"Throw stick\"}\n31\t{\"fr\":\"Pied sur la balle\",\"en\":\"Pied sur la balle\"}\n32\t{\"fr\":\"Quitter banc des punitions\",\"en\":\"Leave penalty box\"}\n33\t{\"fr\":\"Pénalité majeure\",\"en\":\"Major Penalty\"}\n34\t{\"fr\":\"Grossière inconduite\",\"en\":\"Grossière inconduite\"}\n35\t{\"fr\":\"Pénalité de match\",\"en\":\"Pénalité de match\"}\n36\t{\"fr\":\"Mauvaise conduite\",\"en\":\"Mauvaise conduite\"}\n37\t{\"fr\":\"Inconduite de partie\",\"en\":\"Game misconduct\"}\n",
+    "erreur": ""
+  },
+  "rejeu_php_reel": {
+    "code": 0,
+    "sortie": "{\"premier\":{\"version\":\"publication-sportive-v1\",\"matchLegacyId\":1,\"operations\":[{\"cle\":\"preuve-rejeu\",\"etat\":\"appliquee\",\"motif\":null,\"rejouee\":false,\"cibleId\":3}]},\"rejeu_apres_suppression\":{\"version\":\"publication-sportive-v1\",\"matchLegacyId\":1,\"operations\":[{\"cle\":\"preuve-rejeu\",\"etat\":\"appliquee\",\"motif\":null,\"rejouee\":true,\"cibleId\":3}]},\"cible_presente\":{\"n\":\"0\"}}",
+    "erreur": ""
+  },
+  "mesures": {
+    "avant": {
+      "insertion_10000": {
+        "secondes": [
+          0.12788340001134202,
+          0.14590340002905577,
+          0.16548849997343495
+        ],
+        "mediane": 0.14590340002905577
+      },
+      "lecture_etoile_1000": {
+        "secondes": [
+          0.07963190000737086,
+          0.07338220003293827,
+          0.07910810003522784
+        ],
+        "mediane": 0.07910810003522784
+      },
+      "lecture_explicite_1000": {
+        "secondes": [
+          0.0742579999496229,
+          0.06866990000708029,
+          0.06422689999453723
+        ],
+        "mediane": 0.06866990000708029
+      },
+      "mise_a_jour_10000": {
+        "secondes": [
+          0.23953020002227277,
+          0.31765089998953044,
+          0.2391337999724783
+        ],
+        "mediane": 0.23953020002227277
+      },
+      "suppression_10000": {
+        "secondes": [
+          0.2393203999963589,
+          0.2455951000447385,
+          0.2431104999850504
+        ],
+        "mediane": 0.2431104999850504
+      },
+      "stockage": {
+        "code": 0,
+        "sortie": "TABLE_ROWS\tDATA_LENGTH\tINDEX_LENGTH\tROW_FORMAT\n650000\t31910840\t19407872\tDynamic\n",
+        "erreur": ""
+      },
+      "plan": {
+        "code": 0,
+        "sortie": "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra\n1\tSIMPLE\tTableEvenement0\tref\tix_match\tix_match\t108\tconst,const\t60\tUsing index condition\nid\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra\n1\tSIMPLE\tTableEvenement0\tindex\tNULL\tix_match\t122\tNULL\t650000\tUsing where; Using index\n",
+        "erreur": ""
+      }
+    },
+    "apres": {
+      "insertion_10000": {
+        "secondes": [
+          0.15288970002438873,
+          0.18360990000655875,
+          0.20204210001975298
+        ],
+        "mediane": 0.18360990000655875
+      },
+      "lecture_etoile_1000": {
+        "secondes": [
+          0.054703200003132224,
+          0.06091000000014901,
+          0.06353520002448931
+        ],
+        "mediane": 0.06091000000014901
+      },
+      "lecture_explicite_1000": {
+        "secondes": [
+          0.06274239998310804,
+          0.0640451000072062,
+          0.06418520002625883
+        ],
+        "mediane": 0.0640451000072062
+      },
+      "mise_a_jour_10000": {
+        "secondes": [
+          0.24842409999109805,
+          0.24202159995911643,
+          0.3268429000163451
+        ],
+        "mediane": 0.24842409999109805
+      },
+      "suppression_10000": {
+        "secondes": [
+          0.25752649997593835,
+          0.32881879998603836,
+          0.27531250001629815
+        ],
+        "mediane": 0.27531250001629815
+      },
+      "stockage": {
+        "code": 0,
+        "sortie": "TABLE_ROWS\tDATA_LENGTH\tINDEX_LENGTH\tROW_FORMAT\n650000\t34230844\t24612864\tDynamic\n",
+        "erreur": ""
+      },
+      "plan": {
+        "code": 0,
+        "sortie": "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra\n1\tSIMPLE\tTableEvenement0\tref\tix_match\tix_match\t108\tconst,const\t60\tUsing index condition\nid\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra\n1\tSIMPLE\tTableEvenement0\tindex\tNULL\tix_match\t122\tNULL\t650000\tUsing where; Using index\n",
+        "erreur": ""
+      }
+    }
+  },
+  "verrou_myisam": {
+    "attente_lecture_secondes": 1.0215476999874227,
+    "resultat": {
+      "code": 0,
+      "sortie": "event_id\n1\n",
+      "erreur": ""
+    }
+  }
+}

@@ -145,8 +145,6 @@ final class PublicationSportive
         $journal = $this->sql('SELECT * FROM sync_publication_sportive WHERE matchId=? AND cle=?', [$match['match_id'], $cle])[0] ?? null;
         if ($journal) {
             self::exiger(hash_equals($journal['empreinte'], $empreinte), 'CLE_REUTILISEE_AVEC_AUTRE_CONTENU');
-            if ($journal['etat'] === 'appliquee') return ['etat' => 'appliquee', 'rejouee' => true, 'cibleId' => (int)$journal['cibleId']]
-                + ($journal['tableCible'] === 'sync_penalites_officielles' ? ['typeCible' => 'penalite_officielle'] : []);
             $plan = json_decode($journal['planJson'], true, 64, JSON_THROW_ON_ERROR);
         } else {
             self::exiger(($o['confirmee'] ?? false) === true, 'PROPOSITION_A_CONFIRMER');
@@ -158,6 +156,20 @@ final class PublicationSportive
         }
         $lire = fn() => $this->sql('SELECT * FROM `' . $plan['table'] . '` WHERE `' . $plan['pk'] . '`=?', [$plan['id']])[0] ?? null;
         $courant = $lire();
+        if ($journal && $journal['etat'] === 'appliquee') {
+            // Le journal atteste le passé ; les writers historiques restent légitimes.
+            // Vérifier les faits sportifs, sans figer les métadonnées de la ligne.
+            $champs = $plan['table'] === 'TableEvenement0'
+                ? ['event_id', 'match_event_id', 'joueur_event_ref', 'equipe_event_id', 'code', 'souscode', 'chrono', 'noSequence']
+                : ($plan['table'] === 'TableMatch'
+                    ? ['match_id', 'matchIdRef', 'eq_dom', 'eq_vis'] : array_keys($plan['apres']));
+            $projectionRejeu = array_flip(array_merge($champs, array_keys($plan['valeurs'])));
+            self::exiger($courant !== null, 'CIBLE_APPLIQUEE_SUPPRIMEE');
+            self::exiger(self::identique(array_intersect_key($courant, $projectionRejeu),
+                array_intersect_key($plan['apres'], $projectionRejeu)), 'CIBLE_APPLIQUEE_MODIFIEE');
+            return ['etat' => 'appliquee', 'rejouee' => true, 'cibleId' => (int)$journal['cibleId']]
+                + ($journal['tableCible'] === 'sync_penalites_officielles' ? ['typeCible' => 'penalite_officielle'] : []);
+        }
         // INSERT : comparer seulement les colonnes explicites, les autres sont natives/default.
         $projection = static fn($r) => $r === null ? null : array_intersect_key($r, $plan['apres']);
         if (!self::identique($projection($courant), $plan['apres'])) {

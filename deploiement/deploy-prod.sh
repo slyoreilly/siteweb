@@ -20,11 +20,18 @@ echo "Commit : $COMMIT"
 echo "Branche : $BRANCH"
 
 if [[ "$mode_simulation" == "true" ]]; then
-  echo "(mode simulation — aucun upload reel)"
+  echo "Simulation locale : aucun transfert, smoke réseau, rapport distant ou historique."
+  bash "${SCRIPT_DIR}/scriptTransfert.sh" --dry-run
+  echo "Puis, en livraison réelle : smoke tests, rapport et historique après succès seulement."
+  exit 0
 fi
 
 echo ""
-read -p "Continuer vers PROD ? (oui/non) : " REP
+# FTPS ne peut pas exécuter les migrations. Cette confirmation administrative
+# reste nécessaire tant qu'aucun canal SQL automatisé n'est raccordé.
+echo "Prérequis : sauvegarde cohérente restaurée et schéma sportif v1/v2 vérifié sur la cible."
+echo "Voir base_documentaire/publication_sportive_migrations.md avant le transfert."
+read -p "Confirmez-vous ces prérequis et le transfert PROD ? (oui/non) : " REP
 
 [[ "$REP" == "oui" ]] || exit 0
 
