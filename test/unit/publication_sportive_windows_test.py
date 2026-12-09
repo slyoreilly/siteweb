@@ -72,7 +72,7 @@ def main():
                                 'api/lib/migration_publication_sportive.php','outils/migrer_publication_sportive.php','api/lib/matchs_lecture_sportive.php',
                                 'api/sync/capacites-sportives.php','test/unit/penalites_officielles_sql_test.php']:
                     executer(str(php), '-l', fichier, environnement=environnement)
-                for fichier in ['publication_sportive_sql_test.php', 'publication_sportive_routes_test.php',
+                for fichier in ['publication_gardiens_sql_test.php', 'publication_sportive_sql_test.php', 'publication_sportive_routes_test.php',
                                 'penalites_officielles_sql_test.php', 'penalites_officielles_routes_test.php',
                                 'publication_generique_routes_test.php']:
                     executer(str(php), 'test/unit/'+fichier, environnement=environnement)

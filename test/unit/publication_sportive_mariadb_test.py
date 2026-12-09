@@ -46,6 +46,7 @@ def main():
                         'api/sync/publication-sportive.php','api/sync/capacites-sportives.php',
                         'test/unit/publication_sportive_sql_test.php','test/unit/penalites_officielles_sql_test.php']:
             print(executer('docker','exec','-w','/projet',php,'php','-l',fichier).stdout,end='',flush=True)
+        print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_gardiens_sql_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_sportive_sql_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/publication_sportive_routes_test.php').stdout,end='',flush=True)
         print(executer('docker','exec','-w','/projet',php,'php','test/unit/penalites_officielles_sql_test.php').stdout,end='',flush=True)

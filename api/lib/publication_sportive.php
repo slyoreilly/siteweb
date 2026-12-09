@@ -278,7 +278,10 @@ final class PublicationSportive
             self::exiger(is_int($sc) && $sc >= 0, 'SOUSCODE_INVALIDE');
             if ($code !== 15 && ($avant === null || array_key_exists('souscode', $v))) {
                 $connus = $this->sql('SELECT Code FROM EventTypeDetail WHERE Code=? AND Subcode=? UNION ALL SELECT Code FROM EventType WHERE Code=? AND Subcode=?', [$code, $sc, $code, $sc]);
-                self::exiger((bool)$connus, 'CODE_SOUSCODE_NON_ATTESTE_PAR_CATALOGUE');
+                // Présence gardien écrite nativement par dechargeMatchs_2.php (cas 12),
+                // reconnue par statsMatch.php, même sans entrée dans le catalogue.
+                $presenceGardienNative = $action === 'ajouter_evenement' && $code === 3 && $sc === 5;
+                self::exiger((bool)$connus || $presenceGardienNative, 'CODE_SOUSCODE_NON_ATTESTE_PAR_CATALOGUE');
             }
         }
         if ($avant !== null) {
