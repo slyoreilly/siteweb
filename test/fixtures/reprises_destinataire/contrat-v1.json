@@ -1,0 +1,210 @@
+{
+    "contrat": "reprises-destinataire-v1",
+    "contenu": {
+        "graine": 42,
+        "taille": 4096
+    },
+    "scenario": [
+        {
+            "port": "IStockageDurableReprises.DeposerAsync",
+            "demande": {
+                "cleDepot": "depot:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:r1",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionRendu": 1,
+                "artefactId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+                "sha256": "ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                "taille": 4096
+            },
+            "recu": {
+                "contrat": "reprises-depot-destinataire-v1",
+                "cleDepot": "depot:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:r1",
+                "referenceDurable": "rdv1:sha256:ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                "sha256": "ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                "taille": 4096,
+                "lectureVerifiee": true,
+                "verifieUtc": "2025-12-16T00:00:00.123Z",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionRendu": 1,
+                "artefactId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+                "empreinteDemande": "a8b5f797dc9f2a9fd26c33749bc8e95060df4592af6e5501f03fea51f6e574ed",
+                "controle": "3c2c5237371063044eeb039642d11d6df066b90d77e3b468cf0185845c151129"
+            }
+        },
+        {
+            "port": "IPublicationReprises.PublierAsync",
+            "demande": {
+                "clePublication": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f1:r1",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionFait": 1,
+                "revisionRendu": 1,
+                "replayId": "7d0e5b2a-1c3f-4a8e-9b6d-2e4f6a8c0b1d",
+                "matchNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableMatch",
+                    "id": "10"
+                },
+                "cameraNative": {
+                    "instance": "legacy-local",
+                    "table": "Camera",
+                    "id": "2"
+                },
+                "evenementNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableEvenement0",
+                    "id": "500"
+                },
+                "chronoUnixMs": 1765800123000,
+                "operation": "publication",
+                "depot": {
+                    "cleDepot": "depot:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:r1",
+                    "referenceDurable": "rdv1:sha256:ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                    "sha256": "ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                    "taille": 4096,
+                    "lectureVerifiee": true,
+                    "verifieUtc": "2025-12-16T00:00:00.123Z"
+                },
+                "clePublicationPrecedente": null
+            },
+            "recu": {
+                "contrat": "reprises-publication-destinataire-v1",
+                "clePublication": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f1:r1",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionFait": 1,
+                "revisionRendu": 1,
+                "operation": "publication",
+                "etat": "publie",
+                "motif": null,
+                "mediaNatif": {
+                    "instance": "legacy-local",
+                    "table": "Video",
+                    "id": "1"
+                },
+                "fichier": {
+                    "emplacement": "syncstats.ca",
+                    "nomFichier": "reprise_3f2a9c1e4b7d4e219a550c6d8e1f2a3b_r1.mp4",
+                    "url": "https://syncstats.ca/lookatthis/reprise_3f2a9c1e4b7d4e219a550c6d8e1f2a3b_r1.mp4",
+                    "sha256": "ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                    "taille": 4096,
+                    "referenceDurable": "rdv1:sha256:ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7"
+                },
+                "verifieUtc": "2025-12-16T00:00:00.123Z",
+                "etapes": {
+                    "aptitude": {
+                        "etat": "reussi",
+                        "utc": "2025-12-16T00:00:00.123Z",
+                        "detail": null
+                    },
+                    "filigrane": {
+                        "etat": "en_attente",
+                        "utc": null,
+                        "detail": null
+                    },
+                    "vignette": {
+                        "etat": "en_attente",
+                        "utc": null,
+                        "detail": null
+                    }
+                },
+                "derivesAttendus": [
+                    "filigrane",
+                    "vignette"
+                ],
+                "controle": "ab4f32c85ff4932f7ac911a333755263ad205f0092026a8f01102cb988ed29db"
+            }
+        },
+        {
+            "port": "IPublicationReprises.PublierAsync",
+            "demande": {
+                "clePublication": "pub:tardive",
+                "revisionFait": 1,
+                "revisionRendu": 1,
+                "operation": "remplacement",
+                "clePublicationPrecedente": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f1:r1",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "replayId": "7d0e5b2a-1c3f-4a8e-9b6d-2e4f6a8c0b1d",
+                "matchNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableMatch",
+                    "id": "10"
+                },
+                "cameraNative": {
+                    "instance": "legacy-local",
+                    "table": "Camera",
+                    "id": "2"
+                },
+                "evenementNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableEvenement0",
+                    "id": "500"
+                },
+                "chronoUnixMs": 1765800123000,
+                "depot": {
+                    "cleDepot": "depot:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:r1",
+                    "referenceDurable": "rdv1:sha256:ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                    "sha256": "ea7f1cf7f0879fb640c38cb9db414ccd99fb2a162857eb54ef5d39f492018ad7",
+                    "taille": 4096,
+                    "lectureVerifiee": true,
+                    "verifieUtc": "2025-12-16T00:00:00.123Z"
+                }
+            },
+            "recu": {
+                "contrat": "reprises-publication-destinataire-v1",
+                "clePublication": "pub:tardive",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionFait": 1,
+                "revisionRendu": 1,
+                "operation": "remplacement",
+                "etat": "refuse",
+                "motif": "revision_inferieure",
+                "mediaNatif": null,
+                "fichier": null,
+                "verifieUtc": "2025-12-16T00:00:00.123Z",
+                "controle": "132725601400ab7e78bb3de6e6e97c333a1a6309066c06523be7c284d3dc5fdd"
+            }
+        },
+        {
+            "port": "IPublicationReprises.PublierAsync",
+            "demande": {
+                "clePublication": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f2:retrait",
+                "revisionFait": 2,
+                "operation": "retrait",
+                "clePublicationPrecedente": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f1:r1",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionRendu": 1,
+                "replayId": "7d0e5b2a-1c3f-4a8e-9b6d-2e4f6a8c0b1d",
+                "matchNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableMatch",
+                    "id": "10"
+                },
+                "cameraNative": {
+                    "instance": "legacy-local",
+                    "table": "Camera",
+                    "id": "2"
+                },
+                "evenementNatif": {
+                    "instance": "legacy-local",
+                    "table": "TableEvenement0",
+                    "id": "500"
+                },
+                "chronoUnixMs": 1765800123000,
+                "depot": null
+            },
+            "recu": {
+                "contrat": "reprises-publication-destinataire-v1",
+                "clePublication": "pub:3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b:f2:retrait",
+                "clipId": "3f2a9c1e-4b7d-4e21-9a55-0c6d8e1f2a3b",
+                "revisionFait": 2,
+                "revisionRendu": 1,
+                "operation": "retrait",
+                "etat": "retire",
+                "motif": null,
+                "mediaNatif": null,
+                "fichier": null,
+                "verifieUtc": "2025-12-16T00:00:00.123Z",
+                "videoRetire": 1,
+                "controle": "b85673eb1d0a25c9727c36c10835d26beac7beb8c67fd0e7950e8674e4f03e99"
+            }
+        }
+    ]
+}

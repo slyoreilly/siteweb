@@ -342,5 +342,287 @@ class LigneDeCommandeTest(unittest.TestCase):
             self.assertEqual((resume["nb_videos"], resume["octets_connus"]), (1, 2000000000))
 
 
+def inventaire(n, taille=1000, prefixe="f", etiquette="ovh:lookatthis"):
+    return {etiquette: [{"nom": f"{prefixe}{i}.mp4", "taille": str(taille), "mtime": "1"} for i in range(n)]}
+
+
+def modele_rattache(nb_videos=10, nb_sans_alias=0):
+    """Modele dont nb_sans_alias videos pointent vers un emplacement sans alias (non_verifie)."""
+    videos = [video(i, f"f{i}.mp4", reference=1000 + i,
+                    emplacement="5.39.81.99" if i < nb_sans_alias else "syncstats.ca") for i in range(nb_videos)]
+    _, modele, _ = construire(videos, disques=inventaire(nb_videos), alias={"syncstats.ca": "ovh"})
+    return modele
+
+
+def resultats(controles):
+    return {c["nom"]: c["resultat"] for c in controles["controles"]}
+
+
+class ControlesFiab13Test(unittest.TestCase):
+    """Controles et variations de FIAB-13 section 4 (contrat d'interface M-SW-13)."""
+
+    def setUp(self):
+        self.modele = modele_rattache()
+        self.alias = {"syncstats.ca": "ovh"}
+
+    def evaluer(self, actuel, precedent=None, **kw):
+        return iv.evaluer_controles(self.modele, iv.etat_inventaire(actuel),
+                                    iv.etat_inventaire(precedent) if precedent is not None else None,
+                                    alias=self.alias, **kw)
+
+    def test_stable_succes(self):
+        c = self.evaluer(inventaire(1000), inventaire(1000))
+        self.assertEqual((c["statut_propose"], c["code_sortie"]), ("succes", 0))
+        self.assertEqual(c["variations"]["fichiers"]["delta"], 0)
+
+    def test_croissance_anomalie(self):
+        c = self.evaluer(inventaire(1060), inventaire(1000))
+        self.assertEqual((c["statut_propose"], c["code_sortie"]), ("succes_avec_anomalie", 10))
+        self.assertEqual(resultats(c)["croissance"], "anomalie")
+        self.assertEqual(c["variations"]["noms_apparus"]["nb"], 60)
+        # Croissance en volume seul : > 40 Gio avec peu de fichiers en plus.
+        c = self.evaluer(inventaire(1001, taille=41 * iv.GIO // 1000), inventaire(1000, taille=1))
+        self.assertEqual(resultats(c)["croissance"], "anomalie")
+
+    def test_baisse_moderee_anomalie_jamais_echec(self):
+        c = self.evaluer(inventaire(970), inventaire(1000))
+        self.assertEqual((c["statut_propose"], c["code_sortie"]), ("succes_avec_anomalie", 10))
+        self.assertEqual(resultats(c)["diminution"], "anomalie")
+        self.assertEqual(resultats(c)["effondrement"], "reussi")
+        disparus = c["variations"]["noms_disparus"]
+        self.assertEqual(disparus["nb"], 30)
+        self.assertIn("ovh:lookatthis/f999.mp4", disparus["liste"])
+        # Baisse de 49 % : toujours une anomalie, pas un echec.
+        self.assertEqual(self.evaluer(inventaire(510), inventaire(1000))["statut_propose"], "succes_avec_anomalie")
+        # Baisse en volume seul (> 15 Gio).
+        c = self.evaluer(inventaire(1000, taille=1), inventaire(1000, taille=16 * iv.GIO // 1000))
+        self.assertEqual(resultats(c)["diminution"], "anomalie")
+        # Baisse sous les seuils : succes.
+        self.assertEqual(self.evaluer(inventaire(990), inventaire(1000))["statut_propose"], "succes")
+
+    def test_effondrement_echec(self):
+        c = self.evaluer(inventaire(400), inventaire(1000))
+        self.assertEqual((c["statut_propose"], c["code_sortie"]), ("echec", 20))
+        self.assertEqual(resultats(c)["effondrement"], "echec")
+        self.assertEqual(resultats(c)["diminution"], "reussi")  # pas de double signalement
+
+    def test_noms_listes_bornes_a_1000(self):
+        c = self.evaluer(inventaire(1500, prefixe="n"), inventaire(1500, prefixe="a"))
+        apparus = c["variations"]["noms_apparus"]
+        self.assertEqual((apparus["nb"], len(apparus["liste"]), apparus["tronquee"]), (1500, 1000, True))
+
+    def test_inventaire_vide_et_minimum_par_emplacement(self):
+        c = self.evaluer({"ovh:lookatthis": []})
+        self.assertEqual((c["statut_propose"], resultats(c)["inventaire_vide"]), ("echec", "echec"))
+        c = self.evaluer(inventaire(10), min_fichiers={"ovh:lookatthis": 50, "ovh:vidsintegraux": 0})
+        self.assertEqual(resultats(c)["min_fichiers:ovh:lookatthis"], "echec")
+        self.assertEqual(resultats(c)["min_fichiers:ovh:vidsintegraux"], "echec")  # inventaire non fourni
+
+    def test_premiere_execution_reference_initiale(self):
+        c = self.evaluer(inventaire(1000), reference_initiale={"fichiers": 1100})
+        self.assertEqual((c["statut_propose"], resultats(c)["validation_initiale_fichiers"]), ("succes", "reussi"))
+        self.assertEqual(c["variations"]["reference"], "reference_initiale")
+        c = self.evaluer(inventaire(1000), reference_initiale={"fichiers": 79096})
+        self.assertEqual((c["statut_propose"], c["code_sortie"]), ("echec", 20))
+        # La reference initiale est ignoree des qu'un precedent existe.
+        c = self.evaluer(inventaire(1000), inventaire(1000), reference_initiale={"fichiers": 79096})
+        self.assertNotIn("validation_initiale_fichiers", resultats(c))
+        self.assertEqual(c["statut_propose"], "succes")
+
+    def test_sans_reference_variations_non_evaluees(self):
+        c = self.evaluer(inventaire(10))
+        self.assertEqual(resultats(c)["variations"], "non_applicable")
+        self.assertEqual(c["statut_propose"], "succes")
+
+    def test_rattachement_non_verifie_eleve(self):
+        self.modele = modele_rattache(nb_videos=10, nb_sans_alias=2)
+        c = self.evaluer(inventaire(10))
+        self.assertEqual((c["statut_propose"], resultats(c)["rattachement"]), ("succes_avec_anomalie", "anomalie"))
+        self.assertEqual(c["part_non_verifie"], 20.0)
+        self.assertEqual(c["emplacements_sans_alias"], [{"emplacement": "5.39.81.99", "nb_videos": 2}])
+        # Seuil releve : plus d'anomalie.
+        c = self.evaluer(inventaire(10), seuils={"non_verifie_pct": 25})
+        self.assertEqual(resultats(c)["rattachement"], "reussi")
+
+    def test_extraction_video_vide_echec(self):
+        self.modele = []
+        self.assertEqual(self.evaluer(inventaire(10))["statut_propose"], "echec")
+
+
+class LigneDeCommandeFiab13Test(unittest.TestCase):
+    """Chainage de deux collectes par la ligne de commande : codes 0, 10, 20 et sorties."""
+
+    def collecte(self, d, nom, nb_fichiers, *options):
+        tsv = d / f"{nom}.tsv"
+        tsv.write_text("".join(f"f{i}.mp4\t1000\t1700000000.0\n" for i in range(nb_fichiers)), encoding="utf-8")
+        sortie = d / nom
+        with redirect_stdout(io.StringIO()):
+            code = iv.main(["analyser", "--videos", str(d / "videos.tsv"), "--disque", f"ovh={tsv}",
+                            "--alias", "syncstats.ca=ovh", "--date-reference", "2026-12-14",
+                            "--nature-donnees", "synthetique", "--sortie", str(sortie), *options])
+        return code, sortie, json.loads((sortie / "controles.json").read_text(encoding="utf-8"))
+
+    def test_chainage_precedent(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "videos.tsv").write_text(
+                "videoId\tnomFichier\tnomMatch\ttype\treference\templacement\tnbVues\n"
+                + "".join(f"{i}\tf{i}.mp4\t10\t0\t{i}\tsyncstats.ca\t0\n" for i in range(100)), encoding="utf-8")
+            code, j1, c = self.collecte(d, "j1", 100, "--reference-initiale", "fichiers=95,octets=100000",
+                                        "--min-fichiers", "ovh:lookatthis=1")
+            self.assertEqual((code, c["statut_propose"]), (0, "succes"))
+            self.assertTrue((j1 / iv.FICHIER_ETAT_INVENTAIRE).exists())
+            for champ in ("statut_propose", "controles", "variations", "emplacements_sans_alias", "part_non_verifie"):
+                self.assertIn(champ, c)
+            self.assertEqual(set(c["controles"][0]), {"nom", "resultat", "valeur", "seuil", "message"})
+
+            code, _, c = self.collecte(d, "j2", 95, "--precedent", str(j1))
+            self.assertEqual((code, c["statut_propose"]), (10, "succes_avec_anomalie"))
+            md = (d / "j2" / "rapport.md").read_text(encoding="utf-8")
+            self.assertLess(md.index("SUCCES_AVEC_ANOMALIE"), md.index("aucune regle de conservation"))
+            self.assertIn("| diminution | anomalie |", md)
+
+            code, _, c = self.collecte(d, "j3", 30, "--precedent", str(j1), "--reference-initiale", "fichiers=30")
+            self.assertEqual((code, c["statut_propose"]), (20, "echec"))
+            self.assertIn("| effondrement | echec |", (d / "j3" / "rapport.md").read_text(encoding="utf-8"))
+
+            code, _, _ = self.collecte(d, "j4", 95, "--precedent", str(j1), "--seuils-variation", "baisse_fichiers_pct=10")
+            self.assertEqual(code, 0)
+            with self.assertRaises(SystemExit):
+                self.collecte(d, "j5", 95, "--seuils-variation", "inconnu=1")
+            with self.assertRaises(SystemExit):
+                self.collecte(d, "j6", 95, "--precedent", str(d / "absent"))
+
+
+# ---------------------------------------------------------------------------
+# Scripts shell (sh POSIX) : contrat d'interface, sans systeme reel
+# ---------------------------------------------------------------------------
+
+def _trouver_sh():
+    import shutil
+    trouve = shutil.which("sh")
+    if trouve:
+        return trouve
+    for candidat in (r"C:\Program Files\Git\bin\sh.exe", r"C:\Program Files\Git\usr\bin\sh.exe"):
+        if Path(candidat).exists():
+            return candidat
+    return None
+
+
+SH = _trouver_sh()
+
+FAUX_MYSQL = r"""#!/bin/sh
+# Faux client mysql (tests) : repond selon la requete passee par -e.
+REQUETE=""
+while [ $# -gt 0 ]; do
+    case "$1" in -e) shift; REQUETE=$1 ;; esac
+    shift
+done
+case "$REQUETE" in
+    "SHOW GRANTS"*) cat "$FAUX_DROITS" ;;
+    "SELECT DATABASE()") echo "$FAUX_BASE" ;;
+    *FROM\ Video*) N=videos ;;
+    *FROM\ TableMatch*) N=matchs ;;
+    *FROM\ Ligue*) N=ligues ;;
+    *FROM\ TableSaison*) N=saisons ;;
+esac
+if [ -n "${N:-}" ]; then
+    echo "entete_$N"
+    [ "$N" = "${FAUX_VIDE:-}" ] || echo "ligne_$N"
+fi
+"""
+
+
+@unittest.skipIf(SH is None, "sh introuvable")
+class ScriptsShellTest(unittest.TestCase):
+    def lancer(self, *args, env=None):
+        import subprocess
+        return subprocess.run([SH, *map(str, args)], capture_output=True, text=True, env=env, timeout=60)
+
+    def test_syntaxe_posix(self):
+        for script in ("inventaire_disque.sh", "extraire_legacy.sh"):
+            r = self.lancer("-n", OUTIL / script)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def _lien(self, cible, lien):
+        import os
+        import subprocess
+        try:
+            os.symlink(cible, lien, target_is_directory=True)
+        except OSError:
+            if os.name != "nt":
+                raise
+            # Windows sans privilege : une jonction est vue comme un lien par sh (MSYS).
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(lien), str(cible)], check=True, capture_output=True)
+
+    def test_inventaire_racine_lien_suivie(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "vrai").mkdir()
+            (d / "vrai" / "a.mp4").write_bytes(b"12345")
+            (d / "vrai" / "b.mp4").write_bytes(b"1")
+            self._lien(d / "vrai", d / "lien")
+            r = self.lancer(OUTIL / "inventaire_disque.sh", (d / "lien").as_posix())
+            self.assertEqual(r.returncode, 0, r.stderr)
+            lignes = sorted(l.split("\t")[:2] for l in r.stdout.splitlines())
+            self.assertEqual(lignes, [["a.mp4", "5"], ["b.mp4", "1"]])
+            racine = re.search(r"^racine_reelle=(.+)$", r.stderr, re.M)
+            self.assertIsNotNone(racine, r.stderr)
+            self.assertTrue(racine.group(1).rstrip("/").endswith("/vrai"), racine.group(1))
+
+    def test_inventaire_vide_code_4_et_introuvable_code_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.lancer(OUTIL / "inventaire_disque.sh", Path(d).as_posix())
+            self.assertEqual((r.returncode, r.stdout), (4, ""))
+            r = self.lancer(OUTIL / "inventaire_disque.sh", (Path(d) / "absent").as_posix())
+            self.assertEqual(r.returncode, 2)
+
+    def extraire(self, droits, base="syncsta1_900", vide=""):
+        import os
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        (d / "bin").mkdir()
+        (d / "bin" / "mysql").write_text(FAUX_MYSQL, encoding="utf-8", newline="\n")
+        os.chmod(d / "bin" / "mysql", 0o755)
+        (d / "droits_simules.txt").write_text(droits, encoding="utf-8", newline="\n")
+        (d / "my.cnf").write_text("[client]\nuser=test\n", encoding="utf-8")
+        env = dict(os.environ, PATH=str(d / "bin") + os.pathsep + os.environ.get("PATH", ""),
+                   FAUX_DROITS=(d / "droits_simules.txt").as_posix(), FAUX_BASE=base, FAUX_VIDE=vide)
+        r = self.lancer(OUTIL / "extraire_legacy.sh", "syncsta1_900", (d / "sortie").as_posix(),
+                        (d / "my.cnf").as_posix(), env=env)
+        return r, d / "sortie"
+
+    SELECT_SEUL = ("GRANT USAGE ON *.* TO `fiab`@`%`\n"
+                   "GRANT SELECT ON `syncsta1_900`.`Video` TO `fiab`@`%`\n"
+                   "GRANT SELECT (`videoId`, `nomFichier`) ON `syncsta1_900`.`Ligue` TO `fiab`@`%`\n")
+
+    def test_extraction_select_seulement(self):
+        r, sortie = self.extraire(self.SELECT_SEUL)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((sortie / "droits.txt").read_text(encoding="utf-8"), self.SELECT_SEUL)
+        for nom in ("videos", "matchs", "ligues", "saisons"):
+            self.assertEqual((sortie / f"{nom}.tsv").read_text(encoding="utf-8").split(), [f"entete_{nom}", f"ligne_{nom}"])
+
+    def test_droits_ecriture_code_5_avant_extraction(self):
+        for droits in ("GRANT SELECT, INSERT, UPDATE ON `syncsta1_900`.* TO `etl`@`%`\n",
+                       "GRANT ALL PRIVILEGES ON *.* TO `root`@`%`\n",
+                       "GRANT SELECT ON *.* TO `x`@`%` WITH GRANT OPTION\n",
+                       "GRANT `role_etl`@`%` TO `x`@`%`\n",
+                       ""):
+            r, sortie = self.extraire(self.SELECT_SEUL + droits if droits else "")
+            self.assertEqual(r.returncode, 5, (droits, r.stderr))
+            self.assertTrue((sortie / "droits.txt").exists())
+            self.assertFalse((sortie / "videos.tsv").exists())
+
+    def test_base_inattendue_code_6(self):
+        r, sortie = self.extraire(self.SELECT_SEUL, base="syncsta1_901")
+        self.assertEqual(r.returncode, 6, r.stderr)
+        self.assertFalse((sortie / "videos.tsv").exists())
+
+    def test_extraction_vide_code_7(self):
+        r, _ = self.extraire(self.SELECT_SEUL, vide="matchs")
+        self.assertEqual(r.returncode, 7, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

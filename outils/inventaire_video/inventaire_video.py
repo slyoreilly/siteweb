@@ -32,6 +32,22 @@ COLONNES_PLATEFORME = ["cle_sync", "nb_vues_ip", "premiere_vue", "derniere_vue"]
 TRANCHES_VUES = [(0, 0, "0"), (1, 1, "1"), (2, 5, "2-5"), (6, 20, "6-20"), (21, 100, "21-100"), (101, None, ">100")]
 TRANCHES_ANGLES = ["1", "2", "3", "4", "5+"]
 
+# Controles FIAB-13 (fiab-13-collecte-repetable-inventaire.md, section 4). Valeurs par
+# defaut des seuils ; surchargeables par --seuils-variation cle=valeur (variables IaC).
+SEUILS_VARIATION_DEFAUT = {
+    "croissance_fichiers_pct": 5.0,     # hausse > 5 % des fichiers -> anomalie
+    "croissance_octets_gio": 40.0,      # ou hausse > 40 Gio -> anomalie
+    "baisse_fichiers_pct": 2.0,         # baisse > 2 % des fichiers -> anomalie
+    "baisse_octets_gio": 15.0,          # ou baisse > 15 Gio -> anomalie
+    "effondrement_fichiers_pct": 50.0,  # baisse > 50 % des fichiers -> echec
+    "reference_tolerance_pct": 20.0,    # premiere execution : +/- 20 % de la reference
+    "non_verifie_pct": 5.0,             # part de videos non_verifie > 5 % -> anomalie
+}
+GIO = 1024 ** 3
+MAX_NOMS_LISTES = 1000
+STATUT_CODE = {"succes": 0, "succes_avec_anomalie": 10, "echec": 20}
+FICHIER_ETAT_INVENTAIRE = "etat_inventaire.json"
+
 
 # ---------------------------------------------------------------------------
 # Lecture des extractions
@@ -616,6 +632,193 @@ def analyser_multicamera(modele):
 
 
 # ---------------------------------------------------------------------------
+# Controles d'exploitation (FIAB-13) : statut propose et variations
+# ---------------------------------------------------------------------------
+
+def etat_inventaire(disques):
+    """Resume des inventaires disque : {etiquette: {nb_fichiers, octets, noms}} (noms tries)."""
+    etat = {}
+    for etiquette, lignes in sorted(disques.items()):
+        noms = {}
+        for r in lignes:
+            if r.get("nom"):
+                noms[r["nom"]] = entier(r.get("taille"))
+        etat[etiquette] = {"nb_fichiers": len(noms), "octets": sum(t for t in noms.values() if t is not None),
+                           "noms": sorted(noms)}
+    return etat
+
+
+def lire_etat_inventaire(dossier):
+    chemin = Path(dossier) / FICHIER_ETAT_INVENTAIRE
+    if not chemin.is_file():
+        raise SystemExit(f"--precedent : {chemin} introuvable (sortie d'une collecte reussie attendue)")
+    with open(chemin, encoding="utf-8") as f:
+        return json.load(f)["disques"]
+
+
+def _pct(avant, apres):
+    if not avant:
+        return None
+    return round((apres - avant) * 100.0 / avant, 4)
+
+
+def _liste_bornee(noms):
+    noms = sorted(noms)
+    return {"nb": len(noms), "liste": noms[:MAX_NOMS_LISTES], "tronquee": len(noms) > MAX_NOMS_LISTES}
+
+
+def _totaux(etat):
+    return sum(e["nb_fichiers"] for e in etat.values()), sum(e["octets"] for e in etat.values())
+
+
+def calculer_variations(etat_actuel, etat_precedent):
+    """Variation globale (somme des inventaires fournis) et par emplacement."""
+    f_av, o_av = _totaux(etat_precedent)
+    f_ap, o_ap = _totaux(etat_actuel)
+    noms_av = {f"{e}/{n}" for e, v in etat_precedent.items() for n in v.get("noms", [])}
+    noms_ap = {f"{e}/{n}" for e, v in etat_actuel.items() for n in v["noms"]}
+    par_emplacement = {}
+    for etiquette in sorted(set(etat_actuel) | set(etat_precedent)):
+        av, ap = etat_precedent.get(etiquette), etat_actuel.get(etiquette)
+        par_emplacement[etiquette] = {
+            "fichiers_precedent": av["nb_fichiers"] if av else None,
+            "fichiers_actuel": ap["nb_fichiers"] if ap else None,
+            "octets_precedent": av["octets"] if av else None,
+            "octets_actuel": ap["octets"] if ap else None,
+        }
+    return {
+        "reference": "precedent",
+        "fichiers": {"precedent": f_av, "actuel": f_ap, "delta": f_ap - f_av, "pct": _pct(f_av, f_ap)},
+        "octets": {"precedent": o_av, "actuel": o_ap, "delta": o_ap - o_av, "pct": _pct(o_av, o_ap)},
+        "noms_disparus": _liste_bornee(noms_av - noms_ap),
+        "noms_apparus": _liste_bornee(noms_ap - noms_av),
+        "par_emplacement": par_emplacement,
+    }
+
+
+def _controle(nom, resultat, valeur=None, seuil=None, message=""):
+    return {"nom": nom, "resultat": resultat, "valeur": valeur, "seuil": seuil, "message": message}
+
+
+def evaluer_controles(modele, etat_actuel, etat_precedent=None, reference_initiale=None,
+                      seuils=None, min_fichiers=None, alias=None):
+    """Controles FIAB-13 section 4. Retourne le contenu de controles.json.
+
+    resultat d'un controle : reussi, anomalie, echec ou non_applicable.
+    statut_propose : echec si un controle echoue, sinon succes_avec_anomalie si une
+    anomalie, sinon succes. La reference initiale ne sert que sans --precedent.
+    """
+    s = dict(SEUILS_VARIATION_DEFAUT)
+    s.update(seuils or {})
+    alias = alias or {}
+    controles = []
+    nb_fichiers, nb_octets = _totaux(etat_actuel)
+
+    controles.append(_controle(
+        "extraction_videos", "echec" if not modele else "reussi", len(modele), 1,
+        "Extraction Video vide" if not modele else "Extraction Video non vide"))
+
+    if not etat_actuel:
+        controles.append(_controle("inventaire_vide", "non_applicable", None, 1, "Aucun inventaire disque fourni"))
+    else:
+        controles.append(_controle(
+            "inventaire_vide", "echec" if nb_fichiers == 0 else "reussi", nb_fichiers, 1,
+            "Aucun fichier dans les inventaires disque : racine erronee ou montage absent"
+            if nb_fichiers == 0 else f"{nb_fichiers} fichiers inventories"))
+    for etiquette, minimum in sorted((min_fichiers or {}).items()):
+        present = etat_actuel.get(etiquette)
+        valeur = present["nb_fichiers"] if present else None
+        if present is None:
+            controles.append(_controle(f"min_fichiers:{etiquette}", "echec", None, minimum,
+                                       f"Inventaire {etiquette} non fourni"))
+        else:
+            echec = valeur < minimum
+            controles.append(_controle(f"min_fichiers:{etiquette}", "echec" if echec else "reussi", valeur, minimum,
+                                       f"{valeur} fichiers dans {etiquette} (minimum {minimum})"))
+
+    variations = None
+    if etat_precedent is not None:
+        variations = calculer_variations(etat_actuel, etat_precedent)
+        f_av, o_av = variations["fichiers"]["precedent"], variations["octets"]["precedent"]
+        pct = variations["fichiers"]["pct"]
+        delta_gio = round(variations["octets"]["delta"] / GIO, 3)
+        baisse_pct = -pct if pct is not None and pct < 0 else 0.0
+        effondrement = baisse_pct > s["effondrement_fichiers_pct"]
+        controles.append(_controle(
+            "effondrement", "echec" if effondrement else "reussi", pct, -s["effondrement_fichiers_pct"],
+            f"Baisse de {baisse_pct:.2f} % des fichiers depuis la derniere collecte reussie ({f_av} -> {nb_fichiers})"
+            if effondrement else "Pas d'effondrement"))
+        croissance = (pct is None and nb_fichiers > 0) or (pct is not None and pct > s["croissance_fichiers_pct"]) \
+            or delta_gio > s["croissance_octets_gio"]
+        controles.append(_controle(
+            "croissance", "anomalie" if croissance else "reussi",
+            {"fichiers_pct": pct, "octets_gio": delta_gio},
+            {"fichiers_pct": s["croissance_fichiers_pct"], "octets_gio": s["croissance_octets_gio"]},
+            f"Hausse anormale depuis la derniere collecte reussie : {variations['fichiers']['delta']:+d} fichiers, "
+            f"{delta_gio:+.3f} Gio" if croissance else "Croissance dans les seuils"))
+        diminution = not effondrement and (baisse_pct > s["baisse_fichiers_pct"] or -delta_gio > s["baisse_octets_gio"])
+        controles.append(_controle(
+            "diminution", "anomalie" if diminution else "reussi",
+            {"fichiers_pct": pct, "octets_gio": delta_gio},
+            {"fichiers_pct": -s["baisse_fichiers_pct"], "octets_gio": -s["baisse_octets_gio"]},
+            f"Baisse a expliquer (nettoyage ?) : {variations['fichiers']['delta']:+d} fichiers, {delta_gio:+.3f} Gio ; "
+            f"voir variations.noms_disparus" if diminution else "Diminution dans les seuils"))
+    elif reference_initiale:
+        variations = {"reference": "reference_initiale", "fichiers": None, "octets": None,
+                      "noms_disparus": None, "noms_apparus": None, "par_emplacement": None}
+        tolerance = s["reference_tolerance_pct"]
+        for cle, actuel in (("fichiers", nb_fichiers), ("octets", nb_octets)):
+            attendu = reference_initiale.get(cle)
+            if attendu is None:
+                continue
+            pct = _pct(attendu, actuel)
+            variations[cle] = {"precedent": attendu, "actuel": actuel, "delta": actuel - attendu, "pct": pct}
+            hors = pct is None or abs(pct) > tolerance
+            controles.append(_controle(
+                f"validation_initiale_{cle}", "echec" if hors else "reussi", pct, tolerance,
+                f"{actuel} {cle} contre {attendu} attendus ({pct} %) : hors de +/- {tolerance} %, a examiner avant de planifier"
+                if hors else f"{actuel} {cle} dans +/- {tolerance} % de {attendu}"))
+    else:
+        controles.append(_controle("variations", "non_applicable", None, None,
+                                   "Ni --precedent ni --reference-initiale : variations non evaluees"))
+
+    # Rattachement : part de videos dont la presence n'a pas pu etre verifiee, et
+    # emplacements sans alias qui en sont la cause (valeurs a ajouter en --alias).
+    sans_alias = Counter(normaliser_emplacement(l["emplacement_brut"]) for l in modele
+                         if l["presence_fichier"] is None
+                         and normaliser_emplacement(l["emplacement_brut"]) not in alias)
+    emplacements_sans_alias = [{"emplacement": e, "nb_videos": n} for e, n in sorted(sans_alias.items())]
+    part = None
+    if modele:
+        part = round(sum(1 for l in modele if l["presence_fichier"] is None) * 100.0 / len(modele), 4)
+    if not etat_actuel or part is None:
+        controles.append(_controle("rattachement", "non_applicable", part, s["non_verifie_pct"],
+                                   "Aucun inventaire disque ou aucune video : presence non evaluee"))
+    else:
+        eleve = part > s["non_verifie_pct"]
+        controles.append(_controle(
+            "rattachement", "anomalie" if eleve else "reussi", part, s["non_verifie_pct"],
+            f"{part:.2f} % des videos en presence non_verifie ; voir emplacements_sans_alias"
+            if eleve else f"{part:.2f} % des videos en presence non_verifie"))
+
+    resultats = {c["resultat"] for c in controles}
+    statut = "echec" if "echec" in resultats else ("succes_avec_anomalie" if "anomalie" in resultats else "succes")
+    return {
+        "version_schema": VERSION_SCHEMA,
+        "statut_propose": statut,
+        "code_sortie": STATUT_CODE[statut],
+        "controles": controles,
+        "inventaire": {"fichiers": nb_fichiers, "octets": nb_octets,
+                       "par_emplacement": {e: {"nb_fichiers": v["nb_fichiers"], "octets": v["octets"]}
+                                           for e, v in etat_actuel.items()}},
+        "variations": variations,
+        "emplacements_sans_alias": emplacements_sans_alias,
+        "part_non_verifie": part,
+        "seuils": s,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Sorties
 # ---------------------------------------------------------------------------
 
@@ -623,7 +826,41 @@ def _go(octets):
     return f"{octets / 1e9:.1f} Go"
 
 
-def rapport_markdown(rapport):
+def _markdown_controles(c):
+    lignes = [f"## Statut propose : **{c['statut_propose'].upper()}**", ""]
+    v = c.get("variations")
+    if v and v.get("fichiers"):
+        origine = "derniere collecte reussie" if v["reference"] == "precedent" else "reference initiale"
+        f, o = v["fichiers"], v["octets"]
+        lignes.append(f"- Variation depuis la {origine} : fichiers {f['precedent']} -> {f['actuel']} "
+                      f"({f['delta']:+d}, {f['pct'] if f['pct'] is not None else 'n/d'} %)")
+        if o:
+            lignes.append(f"- Octets : {o['precedent']} -> {o['actuel']} ({o['delta'] / GIO:+.3f} Gio)")
+        for cle, libelle in (("noms_disparus", "Noms disparus"), ("noms_apparus", "Noms apparus")):
+            if v.get(cle):
+                extrait = ", ".join(v[cle]["liste"][:20])
+                suite = " ..." if v[cle]["nb"] > 20 else ""
+                lignes.append(f"- {libelle} : {v[cle]['nb']}" + (f" ({extrait}{suite})" if extrait else ""))
+    else:
+        lignes.append("- Variations : non evaluees (aucune reference)")
+    if c.get("part_non_verifie") is not None:
+        lignes.append(f"- Part de videos en presence non_verifie : {c['part_non_verifie']:.2f} %")
+    non_reussis = [x for x in c["controles"] if x["resultat"] in ("echec", "anomalie")]
+    lignes.append("")
+    if non_reussis:
+        lignes += ["| Controle non reussi | Resultat | Valeur | Seuil | Message |", "| --- | --- | --- | --- | --- |"]
+        for x in non_reussis:
+            lignes.append(f"| {x['nom']} | {x['resultat']} | {x['valeur']} | {x['seuil']} | {x['message']} |")
+    else:
+        lignes.append("Tous les controles applicables sont reussis.")
+    if c.get("emplacements_sans_alias"):
+        lignes += ["", "Emplacements sans alias : " + ", ".join(
+            f"`{e['emplacement'] or '(vide)'}` ({e['nb_videos']})" for e in c["emplacements_sans_alias"])]
+    lignes.append("")
+    return lignes
+
+
+def rapport_markdown(rapport, controles=None):
     r = rapport
     g = r["repartition"]["global"]
     lignes = [
@@ -631,6 +868,10 @@ def rapport_markdown(rapport):
         "",
         f"**Nature des donnees : {r['nature_donnees'].upper()}**. Date de reference : {r['date_reference']}.",
         "",
+    ]
+    if controles is not None:
+        lignes += _markdown_controles(controles)
+    lignes += [
         f"> {r['avertissement']}",
         "",
         f"- Videos : {g['nb_videos']} ; sequences : {g['nb_sequences']} ; matchs : {g['nb_matchs']}",
@@ -657,9 +898,14 @@ def rapport_markdown(rapport):
     return "\n".join(lignes)
 
 
-def ecrire_sorties(dossier, modele, sans_reference, rapport):
+def ecrire_sorties(dossier, modele, sans_reference, rapport, controles=None, etat=None):
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
+    if controles is not None:
+        (dossier / "controles.json").write_text(json.dumps(controles, ensure_ascii=False, indent=2), encoding="utf-8")
+    if etat is not None:
+        (dossier / FICHIER_ETAT_INVENTAIRE).write_text(
+            json.dumps({"version_schema": VERSION_SCHEMA, "disques": etat}, ensure_ascii=False), encoding="utf-8")
     with open(dossier / "videos.jsonl", "w", encoding="utf-8") as f:
         for ligne in modele:
             f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
@@ -667,7 +913,7 @@ def ecrire_sorties(dossier, modele, sans_reference, rapport):
         for ligne in sans_reference:
             f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
     (dossier / "rapport.json").write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
-    (dossier / "rapport.md").write_text(rapport_markdown(rapport), encoding="utf-8")
+    (dossier / "rapport.md").write_text(rapport_markdown(rapport, controles), encoding="utf-8")
 
 
 def lire_modele(chemin):
@@ -686,6 +932,24 @@ def _paires(valeurs, option):
             raise SystemExit(f"{option} attend CLE=VALEUR : {v}")
         cle, valeur = v.split("=", 1)
         resultat[cle.strip()] = valeur.strip()
+    return resultat
+
+
+def _etiquette_disque(etiquette):
+    return etiquette if ":" in etiquette else f"{etiquette}:{DOSSIER_DEFAUT}"
+
+
+def _valeurs_numeriques(valeurs, option, cles_permises=None, conversion=float):
+    """« cle=valeur[,cle=valeur] », option repetable."""
+    elements = [e for v in (valeurs or []) for e in v.split(",") if e.strip()]
+    resultat = {}
+    for cle, valeur in _paires(elements, option).items():
+        if cles_permises is not None and cle not in cles_permises:
+            raise SystemExit(f"{option} : cle inconnue {cle} (permises : {', '.join(sorted(cles_permises))})")
+        try:
+            resultat[cle] = conversion(valeur)
+        except ValueError:
+            raise SystemExit(f"{option} : valeur non numerique pour {cle} : {valeur}")
     return resultat
 
 
@@ -711,6 +975,13 @@ def main(argv=None):
     a.add_argument("--base-age", choices=["match", "creation"], default="match")
     a.add_argument("--nature-donnees", required=True, choices=["reelle", "synthetique"])
     a.add_argument("--sortie", required=True)
+    a.add_argument("--precedent", help="Dossier --sortie de la derniere collecte reussie (contient "
+                   f"{FICHIER_ETAT_INVENTAIRE}) ; variations calculees par rapport a elle.")
+    a.add_argument("--reference-initiale", help="fichiers=N[,octets=N] ; premiere execution seulement "
+                   "(ignoree si --precedent est fourni).")
+    a.add_argument("--seuils-variation", action="append",
+                   help="cle=valeur[,cle=valeur] ; cles : " + ", ".join(sorted(SEUILS_VARIATION_DEFAUT)))
+    a.add_argument("--min-fichiers", action="append", help="serveur:dossier=N ; echec sous N fichiers.")
 
     q = sous.add_parser("requete", help="Filtre libre sur un modele deja construit.")
     q.add_argument("--modele", required=True, help="videos.jsonl")
@@ -729,7 +1000,14 @@ def main(argv=None):
     args = p.parse_args(argv)
     if args.commande == "analyser":
         date_reference = _date_ref(args.date_reference)
-        disques = {etiquette if ":" in etiquette else f"{etiquette}:{DOSSIER_DEFAUT}": lire_tsv(chemin, COLONNES_DISQUE)
+        seuils = _valeurs_numeriques(args.seuils_variation, "--seuils-variation", set(SEUILS_VARIATION_DEFAUT))
+        reference_initiale = _valeurs_numeriques([args.reference_initiale] if args.reference_initiale else [],
+                                                 "--reference-initiale", {"fichiers", "octets"}, int)
+        min_fichiers = {_etiquette_disque(k): v for k, v in
+                        _valeurs_numeriques(args.min_fichiers, "--min-fichiers", None, int).items()}
+        etat_precedent = lire_etat_inventaire(args.precedent) if args.precedent else None
+        alias = {k.lower(): v for k, v in _paires(args.alias, "--alias").items()}
+        disques = {_etiquette_disque(etiquette): lire_tsv(chemin, COLONNES_DISQUE)
                    for etiquette, chemin in _paires(args.disque, "--disque").items()}
         modele, sans_reference = construire_modele(
             lire_tsv(args.videos),
@@ -738,14 +1016,17 @@ def main(argv=None):
             saisons=lire_tsv(args.saisons) if args.saisons else (),
             vues_plateforme=lire_tsv(args.vues_plateforme, COLONNES_PLATEFORME) if args.vues_plateforme else None,
             disques=disques,
-            alias={k.lower(): v for k, v in _paires(args.alias, "--alias").items()},
+            alias=alias,
             date_reference=date_reference,
         )
         rapport = analyser(modele, sans_reference, [int(s) for s in args.seuils_age.split(",") if s.strip()],
                            args.recent_jours, args.base_age, date_reference, args.nature_donnees)
-        ecrire_sorties(args.sortie, modele, sans_reference, rapport)
-        print(rapport_markdown(rapport))
-        return 0
+        etat = etat_inventaire(disques)
+        controles = evaluer_controles(modele, etat, etat_precedent, reference_initiale or None,
+                                      seuils, min_fichiers, alias)
+        ecrire_sorties(args.sortie, modele, sans_reference, rapport, controles, etat)
+        print(rapport_markdown(rapport, controles))
+        return controles["code_sortie"]
 
     modele = lire_modele(args.modele)
     lignes = filtrer(modele, args.age_min, args.age_max, args.base_age, args.utilisation,
