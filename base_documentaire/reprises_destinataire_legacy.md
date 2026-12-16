@@ -3,9 +3,11 @@
 15 décembre 2026. Responsable : agent-siteweb. Mandat Reprises du 14 décembre 2026
 ([source Backend](../../backend/backend/docs/medias/reprises-mandats-integration-2026-12-13.md)).
 Implémentation et tests **locaux** uniquement. Le transport HTTP v1 est implémenté dans
-`fileserver`, **inactif** et sans identité technique ratifiée. Aucun accès au fileserver
-déployé, aucune migration appliquée, aucune mise en service. Mis à jour le 15 décembre
-après le relais Backend (transport v1, validation MariaDB/Percona, PHP 7.4).
+`fileserver`, **inactif** par défaut. Aucun accès au fileserver déployé, aucune migration
+appliquée, aucune mise en service. Mis à jour le 15 décembre après le relais Backend
+(transport v1, validation MariaDB/Percona, PHP 7.4), puis le 16 décembre : raccord de
+l'identité technique Backend (voir « Authentification du destinataire ») et préparation
+de la recette ([bilan du 16 décembre](reprises_destinataire_recette_2026-12-16.md)).
 
 ## Périmètre et frontières
 
@@ -15,6 +17,8 @@ après le relais Backend (transport v1, validation MariaDB/Percona, PHP 7.4).
 | Publication Legacy (`IPublicationReprises`) | `api/lib/reprises_destinataire_publication.php` | implémenté, testé localement |
 | Accès SQL (PDO, mysqli) | `api/lib/reprises_destinataire_sql.php` | PDO (SQLite) et mysqli (MariaDB 10.6, Percona 5.7) testés |
 | Transport HTTP v1 | `fileserver/syncscript/reprisesTransport.php`, `fileserver/syncscript/reprises/transport.php` | implémenté, **inactif**, testé localement |
+| Vérification d'identité Backend | `api/lib/reprises_destinataire_identite.php` | implémentée (16 déc.), testée en TLS réel contre un Backend simulé |
+| Tests d'identité | `test/unit/reprises_destinataire_identite_test.php`, `reprises_identite_support.php`, `reprises_identite_backend_simule.php` | voir « Preuves » |
 | Copie de la bibliothèque | `fileserver/syncscript/reprises/lib/` + `MANIFESTE.sha256` | copie conforme, vérifiée par test |
 | Tests du transport | `fileserver/tests/reprises/transport_test.php` | voir « Preuves » |
 | Migration additive | `db/2026-12-15_reprises_destinataire.sql` | **non appliquée** |
@@ -185,13 +189,15 @@ PATH_INFO, sans réécriture Apache.
     `erreur_interne`) ;
   - `500` : `recu_illisible` ;
   - `401` : `identite_refusee` ;
+  - `403` : `capacite_insuffisante` (principal authentifié autre que `backend-reprises`) ;
+  - `503` : `verification_identite_indisponible` (rejouable) ;
   - `405` : méthode (avec `Allow: GET, PUT`).
 - Corps d'erreur : `{"cause","rejouable"}`. `Cache-Control: no-store`. Aucune
   redirection n'est jamais émise.
 - **Inactivité et identité.** Sans configuration privée, ou avec `actif ≠ true`, la
   réponse est `503 transport_inactif` (non rejouable). Sans vérificateur d'identité
-  configuré, ou s'il refuse, la réponse est `401`. Il n'existe aucun mode permissif ;
-  le vérificateur sera défini après ratification F1/F2.
+  configuré, ou s'il refuse, la réponse est `401`. Il n'existe aucun mode permissif.
+  L'identité est établie **avant** la route et avant toute lecture du corps.
 - Configuration privée hors dépôt : `scriptsphp/reprises_config.php`, ou la variable
   `REPRISES_CONFIG`. Modèle : `syncscript/reprises/config.exemple.php`.
   `syncscript/reprises/.htaccess` interdit l'accès direct à la bibliothèque.
@@ -205,6 +211,38 @@ Besoins d'exploitation (agent-ci-cd, autorisation distincte) :
 - l'application de la migration 2026-12-15 sur la base Legacy qui porte `Video` ;
 - `LimitRequestBody` Apache compatible avec `tailleMax` ;
 - l'identité technique et l'activation.
+
+### Authentification du destinataire (16 décembre)
+
+Raccord au contrat Backend ratifié
+([workflow_identites_techniques_reprises.md](../../backend/backend/docs/syncup/contrats/workflow_identites_techniques_reprises.md),
+« Raccord destinataire fileserver »). Aucun second système d'identité : le destinataire ne
+stocke aucun secret, aucune liste de jetons, aucun cache.
+
+- Configuration : `'identite' => reprisesVerificateurIdentiteBackend(['url' => 'https://<Backend>/api/reprises/identites/verification-destinataire', ...])`.
+  Options : `delaiConnexionMs` (2000), `delaiTotalMs` (5000), `caFichier`, `proxy`
+  explicite, `installationAttendue` (UUID officiel de `backend-reprises`, facultatif).
+  L'URL doit être `https://` absolue ; sinon la configuration échoue au chargement.
+- Chaque requête (GET compris) relaie le seul Bearer entrant par `POST` sans corps :
+  curl, HTTPS seul, certificat et nom d'hôte vérifiés, aucune redirection suivie, proxy
+  d'environnement ignoré, réponse bornée à 4 Kio, délais bornés.
+- Justificatif absent ou hors format Backend (`sst_` + 64 hexadécimaux majuscules) :
+  `401` sans appel réseau. `Authorization` est lu dans `HTTP_AUTHORIZATION`,
+  `REDIRECT_HTTP_AUTHORIZATION`, sinon `apache_request_headers()` (mod_php sans
+  `CGIPassAuth`).
+
+| Réponse du point de contrôle | Effet destinataire |
+| --- | --- |
+| `200` + `autorise:true`, `installationId` UUID, `producteur:"backend-reprises"` (+ installation épinglée si configurée) | opération traitée |
+| `401` (`jeton_invalide`, `revoquee`, `inactivite_expiree`) | `401 identite_refusee` |
+| `403 producteur_interdit`, ou `200` avec un autre producteur ou une autre installation | `403 capacite_insuffisante` |
+| tout autre cas : connexion, délai, TLS, `5xx`, `429`, `503 identites_inactives`, `403` d'une autre cause, redirection, JSON non conforme ou trop grand | `503 verification_identite_indisponible`, rejouable |
+
+L'adaptateur Backend traite déjà `401`/`403` comme `identite_refusee` non rejouable et
+`503` comme rejouable avec la cause du corps : aucun changement de contrat. Les échecs sont
+journalisés (`[reprises] verification identite : …`) sans jamais le Bearer.
+Le rejeu après perte d'ACK est indépendant du jeton : la même clé rend le reçu initial
+sous un successeur après rotation ; un jeton révoqué ne peut plus relire un reçu.
 
 ### Exécuteurs d'aptitude et de filigrane (production)
 
@@ -225,6 +263,22 @@ Besoins d'exploitation (agent-ci-cd, autorisation distincte) :
   séparée.
 
 ## Preuves
+
+Le 16 décembre 2026 (mêmes images, réseau Docker interne, bases jetables supprimées) :
+
+| Suite | PHP 7.4 SQLite | PHP 8.3 SQLite | MariaDB 10.6 (7.4 / 8.3) | Percona 5.7.44 (7.4 / 8.3) |
+| --- | --- | --- | --- | --- |
+| `reprises_destinataire_test.php` | 22/22 | 22/22 | 22/22 · 22/22 | 22/22 · 22/22 |
+| `reprises_destinataire_identite_test.php` (TLS réel inclus) | 12/12 | 12/12 | — | — |
+| `fileserver/tests/reprises/transport_test.php` | 9/9 | 9/9 | 10/10 · 10/10 | 10/10 · 10/10 |
+| `reprises_destinataire_segments_test.py` (ffmpeg hôte) | 1/1 | | | |
+
+Le test HTTP réel utilise désormais le vrai vérificateur : `php -S` lance le transport,
+qui relaie le Bearer en TLS (certificat jetable, nom d'hôte vérifié) à un Backend simulé
+reproduisant `IdentitesReprisesController`. Il couvre 401 absent/révoqué/expiré/invalide,
+403 principal mobile, 503 Backend en panne (aucun dépôt), puis dépôt de 24 Mio avec
+`post_max_size=1M` et `memory_limit=16M`, publication, rejeu sous jeton pivoté sans
+doublon `Video`, et absence du Bearer dans le journal du serveur.
 
 Exécutées localement le 15 décembre 2026 (Docker 28.1.1, ffmpeg de l'hôte). Images
 `reprises-php74-mysqli:local` et `reprises-php83-mysql:local` construites hors réseau
@@ -287,9 +341,11 @@ Scénarios couverts :
 Limites :
 - Le schéma `Video` de la recette est une hypothèse : aucun DDL réel n'est versionné.
   Les colonnes viennent de l'inventaire Legacy, en MyISAM.
-- Apache (`mod_php`, `.htaccess`, `LimitRequestBody`) n'est pas exercé : le test HTTP
-  utilise le serveur intégré de PHP, et l'image `php:7.4-apache` n'est pas présente
-  localement.
+- Apache (`mod_php`, `.htaccess`, `LimitRequestBody`, exposition de `Authorization`)
+  n'est pas exercé : le test HTTP utilise le serveur intégré de PHP, et l'image
+  `php:7.4-apache` n'est pas présente localement.
+- Le point de contrôle Backend est simulé d'après son code ; l'appel contre la vraie API
+  Backend reste à faire en recette (voir le bilan du 16 décembre).
 - Les exécuteurs de filigrane et de vignette ne sont pas modifiés (voir ci-dessus).
 - la purge des anciens fichiers publics après un crash postérieur au commit relève
   de l'inventaire.
